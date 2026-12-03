@@ -1,0 +1,31 @@
+{
+  "name": "벙비 계산기 — 모임 정산과 주량 기록",
+  "short_name": "벙비 계산기",
+  "description": "모임 차수별 정산과 실시간 소주 주량을 모바일 한 화면에서 기록하고 카톡으로 공유해요.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#141415",
+  "theme_color": "#141415",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "실시간 주량 트래커",
+      "short_name": "주량 트래커",
+      "url": "./?tab=drink"
+    },
+    {
+      "name": "정산 계산기",
+      "short_name": "정산 계산기",
+      "url": "./"
+    }
+  ]
+}

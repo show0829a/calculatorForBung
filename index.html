@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#141415">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="벙비 계산기">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
   <title>벙비 계산기 — 모임 정산과 주량 기록</title>
   <meta name="description" content="모임 차수별 금액과 참석자를 입력해 1인당 정산 금액을 정리하고, 실시간 소주 주량과 입금 현황을 함께 관리해요.">
   
@@ -13,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="style.css?v=20261203b">
+  <link rel="stylesheet" href="style.css?v=20261203c">
 </head>
 <body>
   <!-- Desktop Side Ad: Left Skyscraper (hidden until real ad script is attached) -->
@@ -172,71 +178,83 @@
           
           <div class="form-group">
             <label for="bank-info">입금 계좌</label>
-            <input type="text" id="bank-info" name="bankInfo" autocomplete="off" spellcheck="false" placeholder="예: 토스뱅크 1000-0000-0000 홍길동…" value="기업은행 425-016501-01-019 ㄱㅅㅎ">
+            <input type="text" id="bank-info" name="bankInfo" autocomplete="off" spellcheck="false" placeholder="예: 토스뱅크 1000-0000-0000 홍길동…" value="">
+            <p class="field-hint-text">입력한 계좌는 이 기기에만 자동 저장돼요</p>
           </div>
 
-          <div class="form-row">
-            <div class="form-group half">
-              <label for="operating-fee">운영비 (1인 1회)</label>
-              <div class="input-unit-wrapper">
-                <input type="number" id="operating-fee" name="operatingFee" inputmode="numeric" autocomplete="off" min="0" step="500" value="0" placeholder="0">
-                <span class="input-unit">원</span>
-              </div>
-            </div>
-            
-            <div class="form-group half">
-              <label for="round-rule">절사 단위</label>
-              <select id="round-rule">
-                <option value="floor" selected>원 단위 버림</option>
-                <option value="floor10">10원 단위 버림</option>
-                <option value="round">반올림</option>
-                <option value="ceil">올림</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Host (Bung-ju) & Host Support Section -->
-          <div class="host-settings-card">
-            <div class="host-settings-header">
-              <div class="host-title-wrap">
-                <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path>
-                </svg>
-                <span class="host-title-text">벙주 지원금</span>
-              </div>
-              <button type="button" id="host-support-toggle-btn" class="btn-host-toggle" title="벙주 지원금 1,000원 켜기 또는 끄기">
-                <span>벙주 지원</span>
-                <span id="host-toggle-badge" class="host-toggle-badge">OFF</span>
-              </button>
-            </div>
-            
-            <div class="form-row">
-              <div class="form-group half">
-                <label for="host-select">벙주 선택</label>
-                <select id="host-select">
-                  <option value="">미지정</option>
-                </select>
-              </div>
-              
-              <div class="form-group half">
-                <label for="host-support-fee">1인당 지원금 (1회)</label>
-                <div class="input-unit-wrapper">
-                  <input type="number" id="host-support-fee" name="hostSupportFee" inputmode="numeric" autocomplete="off" min="0" step="500" value="0" placeholder="0">
-                  <span class="input-unit">원</span>
+          <details class="settings-advanced-disclosure" id="settings-advanced-disclosure">
+            <summary class="settings-advanced-summary">
+              <span>세부 정산 옵션 (운영비 · 절사 · 벙주 지원)</span>
+              <span class="settings-summary-right">
+                <span class="section-badge" id="advanced-options-summary-badge">기본</span>
+                <span class="disclosure-chevron">▾</span>
+              </span>
+            </summary>
+            <div class="settings-advanced-body">
+              <div class="form-row">
+                <div class="form-group half">
+                  <label for="operating-fee">운영비 (1인 1회)</label>
+                  <div class="input-unit-wrapper">
+                    <input type="number" id="operating-fee" name="operatingFee" inputmode="numeric" autocomplete="off" min="0" step="500" value="0" placeholder="0">
+                    <span class="input-unit">원</span>
+                  </div>
+                </div>
+                
+                <div class="form-group half">
+                  <label for="round-rule">절사 단위</label>
+                  <select id="round-rule">
+                    <option value="floor" selected>원 단위 버림</option>
+                    <option value="floor10">10원 단위 버림</option>
+                    <option value="round">반올림</option>
+                    <option value="ceil">올림</option>
+                  </select>
                 </div>
               </div>
-            </div>
 
-            <div class="host-quick-pills">
-              <span class="host-pills-label">빠른 선택</span>
-              <button type="button" class="host-quick-pill active" data-amount="0">0원</button>
-              <button type="button" class="host-quick-pill" data-amount="1000">+1,000원</button>
-              <button type="button" class="host-quick-pill" data-amount="2000">+2,000원</button>
-              <button type="button" class="host-quick-pill" data-amount="3000">+3,000원</button>
-            </div>
+              <!-- Host (Bung-ju) & Host Support Section -->
+              <div class="host-settings-card">
+                <div class="host-settings-header">
+                  <div class="host-title-wrap">
+                    <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path>
+                    </svg>
+                    <span class="host-title-text">벙주 지원금</span>
+                  </div>
+                  <button type="button" id="host-support-toggle-btn" class="btn-host-toggle" title="벙주 지원금 1,000원 켜기 또는 끄기">
+                    <span>벙주 지원</span>
+                    <span id="host-toggle-badge" class="host-toggle-badge">OFF</span>
+                  </button>
+                </div>
+                
+                <div class="form-row">
+                  <div class="form-group half">
+                    <label for="host-select">벙주 선택</label>
+                    <select id="host-select">
+                      <option value="">미지정</option>
+                    </select>
+                  </div>
+                  
+                  <div class="form-group half">
+                    <label for="host-support-fee">1인당 지원금 (1회)</label>
+                    <div class="input-unit-wrapper">
+                      <input type="number" id="host-support-fee" name="hostSupportFee" inputmode="numeric" autocomplete="off" min="0" step="500" value="0" placeholder="0">
+                      <span class="input-unit">원</span>
+                    </div>
+                  </div>
+                </div>
 
-            <div id="host-benefit-banner" class="host-benefit-banner" style="display: none;"></div>
-          </div>
+                <div class="host-quick-pills">
+                  <span class="host-pills-label">빠른 선택</span>
+                  <button type="button" class="host-quick-pill active" data-amount="0">0원</button>
+                  <button type="button" class="host-quick-pill" data-amount="1000">+1,000원</button>
+                  <button type="button" class="host-quick-pill" data-amount="2000">+2,000원</button>
+                  <button type="button" class="host-quick-pill" data-amount="3000">+3,000원</button>
+                </div>
+
+                <div id="host-benefit-banner" class="host-benefit-banner" style="display: none;"></div>
+              </div>
+            </div>
+          </details>
         </div>
 
         <!-- KakaoTalk Receipt Preview Card -->
@@ -530,7 +548,7 @@
 
       <div class="modal-body">
         <div class="import-textarea-wrap">
-          <textarea id="import-text-input" class="import-textarea" rows="8" placeholder="카톡이나 메모장의 정산 메시지를 여기에 붙여넣어요&#10;&#10;[예시]&#10;[1차]&#10;총 295,000원 / 9명&#10;참가자: 건우, 뚜뚜, 사탕, 설이, 승환, 유리, 하미, 해일, 이수&#10;&#10;[2차]&#10;총 209,200원 / 12명&#10;참가자: 건우, 뚜뚜, 사탕, 라이, 오징, 원이&#10;&#10;425-016501-01-019 기업 ㄱㅅㅎ"></textarea>
+          <textarea id="import-text-input" class="import-textarea" rows="8" placeholder="카톡이나 메모장의 정산 메시지를 여기에 붙여넣어요&#10;&#10;[예시]&#10;[1차]&#10;총 295,000원 / 9명&#10;참가자: 건우, 뚜뚜, 사탕, 설이, 승환, 유리, 하미, 해일, 이수&#10;&#10;[2차]&#10;총 209,200원 / 12명&#10;참가자: 건우, 뚜뚜, 사탕, 라이, 오징, 원이&#10;&#10;1000-1234-5678 토스뱅크 홍길동"></textarea>
         </div>
 
         <!-- Live Analysis Preview -->
@@ -591,6 +609,6 @@
     </footer>
   </div>
 
-  <script src="app.js?v=20261203b"></script>
+  <script src="app.js?v=20261203c"></script>
 </body>
 </html>

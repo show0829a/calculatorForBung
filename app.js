@@ -4,6 +4,35 @@ document.addEventListener('DOMContentLoaded', () => {
   const CURRENT_STATE_KEY = 'bungbi_calc_current_state_v2';
   const HISTORY_STORAGE_KEY = 'bungbi_calc_history_v2';
   const MEMBER_PROFILES_KEY = 'bungbi_calc_member_profiles_v1';
+  const SAVED_BANK_INFO_KEY = 'bungbi_calc_saved_bank_info_v1';
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getSavedBankInfo() {
+    try {
+      return localStorage.getItem(SAVED_BANK_INFO_KEY) || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function saveBankInfoToLocalStorage(val) {
+    try {
+      const trimmed = String(val || '').trim();
+      if (trimmed) {
+        localStorage.setItem(SAVED_BANK_INFO_KEY, trimmed);
+      } else {
+        localStorage.removeItem(SAVED_BANK_INFO_KEY);
+      }
+    } catch (e) {}
+  }
 
   // Helper: Default Meeting Title
   function getDefaultMeetingTitle() {
@@ -34,7 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
     hostName: '', // Name of gathering host (벙주)
     hostSupportFee: 0, // Support fee per non-host attendee (e.g. 1000)
     roundRule: 'floor',
-    bankInfo: '기업은행 425-016501-01-019 ㄱㅅㅎ',
+    bankInfo: getSavedBankInfo(),
     nextRoundId: 1,
     paidAttendees: {}, // { [name]: boolean }
     drinkTracker: createDefaultDrinkTrackerState()
@@ -72,6 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const addRoundBtn = document.getElementById('add-round-btn');
   const resetAllBtn = document.getElementById('reset-all-btn');
   const bankInfoInput = document.getElementById('bank-info');
+  const advancedOptionsSummaryBadge = document.getElementById('advanced-options-summary-badge');
   const operatingFeeInput = document.getElementById('operating-fee');
   const hostSelect = document.getElementById('host-select');
   const hostSupportFeeInput = document.getElementById('host-support-fee');
@@ -188,7 +218,7 @@ document.addEventListener('DOMContentLoaded', () => {
       state.hostName = data.hostName || '';
       state.hostSupportFee = data.hostSupportFee || 0;
       state.roundRule = data.roundRule || 'floor';
-      state.bankInfo = data.bankInfo !== undefined ? data.bankInfo : '기업은행 425-016501-01-019 ㄱㅅㅎ';
+      state.bankInfo = data.bankInfo !== undefined ? data.bankInfo : getSavedBankInfo();
       state.paidAttendees = data.paidAttendees || {};
       state.drinkTracker = Object.assign(createDefaultDrinkTrackerState(), data.drinkTracker || {});
       state.drinkTracker.members = (data.drinkTracker && data.drinkTracker.members) ? data.drinkTracker.members : {};
@@ -261,7 +291,7 @@ document.addEventListener('DOMContentLoaded', () => {
     state.hostName = '';
     state.hostSupportFee = 0;
     state.roundRule = 'floor';
-    state.bankInfo = '기업은행 425-016501-01-019 ㄱㅅㅎ';
+    state.bankInfo = getSavedBankInfo();
     state.paidAttendees = {};
     state.drinkTracker = createDefaultDrinkTrackerState();
 
@@ -545,7 +575,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       card.innerHTML = `
         <div class="round-header">
-          <input type="text" id="round-name-${round.id}" name="roundName-${round.id}" autocomplete="off" spellcheck="false" aria-label="${displayIndex}차 이름" class="round-title-input" value="${round.name}" placeholder="${displayIndex}차" title="차수 이름 편집">
+          <input type="text" id="round-name-${round.id}" name="roundName-${round.id}" autocomplete="off" spellcheck="false" aria-label="${displayIndex}차 이름" class="round-title-input" value="${escapeHtml(round.name)}" placeholder="${displayIndex}차" title="차수 이름 편집">
           ${state.rounds.length > 1 ? `<button type="button" class="delete-round-btn" data-id="${round.id}">삭제</button>` : ''}
         </div>
         
@@ -723,7 +753,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         hostBenefitBanner.style.display = 'block';
         hostBenefitBanner.innerHTML = `
-          <strong>벙주 ${state.hostName}님 지원 혜택</strong><br>
+          <strong>벙주 ${escapeHtml(state.hostName)}님 지원 혜택</strong><br>
           참석자 ${nonHostCount}명 × ${formatMoney(state.hostSupportFee)}원 = <strong>총 ${formatMoney(totalHostSupport)}원 할인</strong>
           <span style="display:block; margin-top:4px; font-size:0.75rem; color:var(--text-secondary);">
             원래 본인 몫 ${formatMoney(hostBase)}원 → 지원 차감 후 ${formatMoney(hostFinal)}원 결제
@@ -965,6 +995,20 @@ document.addEventListener('DOMContentLoaded', () => {
       stickyTotalAmount.textContent = `총 ${formatMoney(grandTotalExpenses)}원`;
     }
 
+    // Update Advanced Settlement Options Summary Badge
+    if (advancedOptionsSummaryBadge) {
+      const activeOpts = [];
+      if ((state.operatingFee || 0) > 0) activeOpts.push(`운영비 ${formatMoney(state.operatingFee)}원`);
+      if (state.roundRule && state.roundRule !== 'floor') {
+        const ruleMap = { floor10: '10원 버림', round: '반올림', ceil: '올림' };
+        if (ruleMap[state.roundRule]) activeOpts.push(ruleMap[state.roundRule]);
+      }
+      if (state.hostName && (state.hostSupportFee || 0) > 0) {
+        activeOpts.push(`벙주 지원 ${formatMoney(state.hostSupportFee)}원`);
+      }
+      advancedOptionsSummaryBadge.textContent = activeOpts.length > 0 ? activeOpts.join(' · ') : '기본';
+    }
+
     // 5. Update Payment Tracker Card, Host UI, Drink Tracker & Save
     renderPaymentTracker(latestAttendeeTotals);
     updateHostUI(latestAttendeeTotals);
@@ -1024,13 +1068,13 @@ document.addEventListener('DOMContentLoaded', () => {
       item.setAttribute('tabindex', '0');
       item.setAttribute('aria-label', `${member.name} 입금 상태: ${isPaid ? '입금 완료' : '미입금'}`);
 
-      const initial = member.name.charAt(0);
+      const initial = escapeHtml(member.name.charAt(0));
 
       item.innerHTML = `
         <div class="member-item-top">
           <div class="member-name-wrap">
             <span class="member-avatar ${isHost ? 'host-avatar' : ''}">${initial}</span>
-            <span class="member-name">${member.name}</span>
+            <span class="member-name">${escapeHtml(member.name)}</span>
           </div>
           <span class="member-status-badge">${isPaid ? '완료' : '미입금'}</span>
         </div>
@@ -1171,8 +1215,8 @@ document.addEventListener('DOMContentLoaded', () => {
       card.innerHTML = `
         <div class="history-card-header">
           <div>
-            <h3 class="history-card-title">${record.title}</h3>
-            <div class="history-card-date">${record.savedAt}</div>
+            <h3 class="history-card-title">${escapeHtml(record.title)}</h3>
+            <div class="history-card-date">${escapeHtml(record.savedAt)}</div>
           </div>
         </div>
 
@@ -1213,9 +1257,9 @@ document.addEventListener('DOMContentLoaded', () => {
             ${attendees.map(member => {
               const isPaid = !!(record.paidAttendees && record.paidAttendees[member.name]);
               return `
-                <div class="history-member-item ${isPaid ? 'status-paid' : 'status-unpaid'}" data-meeting-id="${record.id}" data-member-name="${member.name}">
+                <div class="history-member-item ${isPaid ? 'status-paid' : 'status-unpaid'}" data-meeting-id="${escapeHtml(record.id)}" data-member-name="${escapeHtml(member.name)}">
                   <div class="history-mem-info">
-                    <span class="history-mem-name">${member.name}</span>
+                    <span class="history-mem-name">${escapeHtml(member.name)}</span>
                     <span class="history-mem-amt">${formatMoney(member.amount)}원</span>
                   </div>
                   <span class="history-mem-badge">${isPaid ? '완료' : '미입금'}</span>
@@ -1337,7 +1381,7 @@ document.addEventListener('DOMContentLoaded', () => {
     state.hostName = record.hostName || '';
     state.hostSupportFee = record.hostSupportFee || 0;
     state.roundRule = record.roundRule || 'floor';
-    state.bankInfo = record.bankInfo || '기업은행 425-016501-01-019 ㄱㅅㅎ';
+    state.bankInfo = record.bankInfo || getSavedBankInfo();
     state.paidAttendees = JSON.parse(JSON.stringify(record.paidAttendees || {}));
     state.drinkTracker = Object.assign(
       createDefaultDrinkTrackerState(),
@@ -2404,7 +2448,7 @@ document.addEventListener('DOMContentLoaded', () => {
       item.innerHTML = `
         <div class="hof-item-left">
           <span class="hof-rank">${rankLabel}</span>
-          <span class="hof-name">${prof.name}</span>
+          <span class="hof-name">${escapeHtml(prof.name)}</span>
           <span class="hof-meetings-pill">${prof.meetingsCount}회 벙</span>
         </div>
         <div class="hof-item-right">
@@ -2694,8 +2738,8 @@ document.addEventListener('DOMContentLoaded', () => {
           if (log.isGroupCheers) {
             return `
               <div class="drink-log-item ${log.isMilestone ? 'milestone-log' : ''}">
-                <span><strong>${log.name}</strong> 다 같이 짠 (+1잔)</span>
-                <span class="drink-log-time">${log.timestamp}</span>
+                <span><strong>${escapeHtml(log.name)}</strong> 다 같이 짠 (+1잔)</span>
+                <span class="drink-log-time">${escapeHtml(log.timestamp)}</span>
               </div>
             `;
           }
@@ -2705,8 +2749,8 @@ document.addEventListener('DOMContentLoaded', () => {
           const milestoneBadge = log.isMilestone ? ` · <strong>참이슬 ${log.bottleNum}병 달성</strong>` : '';
           return `
             <div class="drink-log-item ${log.isMilestone ? 'milestone-log' : ''}">
-              <span><strong>${log.name}</strong>님 ${actionDesc}${milestoneBadge}</span>
-              <span class="drink-log-time">${log.timestamp}</span>
+              <span><strong>${escapeHtml(log.name)}</strong>님 ${actionDesc}${milestoneBadge}</span>
+              <span class="drink-log-time">${escapeHtml(log.timestamp)}</span>
             </div>
           `;
         }).join('');
@@ -2735,7 +2779,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function copyUnpaidListToClipboard() {
     if (!latestAttendeeTotals || latestAttendeeTotals.length === 0) {
-      alert('참석자를 먼저 추가하면 미입금 안내를 복사할 수 있어요.');
+      showToastMessage('참석자를 먼저 추가해 주세요');
       return;
     }
 
@@ -2770,7 +2814,7 @@ document.addEventListener('DOMContentLoaded', () => {
       showToastMessage(successMsg || '클립보드에 복사했어요');
     } catch (err) {
       console.error('Fallback copy failed:', err);
-      alert('텍스트를 직접 선택해서 복사해 주세요.');
+      showToastMessage('텍스트를 직접 선택해서 복사해 주세요');
     }
     document.body.removeChild(textArea);
   }
@@ -3131,7 +3175,7 @@ document.addEventListener('DOMContentLoaded', () => {
         detailsHtml += `
           <div class="preview-row">
             <span class="preview-label">입금 계좌:</span>
-            <span class="preview-value" style="color: #60a5fa;">${parsed.bankInfo}</span>
+            <span class="preview-value" style="color: #60a5fa;">${escapeHtml(parsed.bankInfo)}</span>
           </div>
         `;
       }
@@ -3140,7 +3184,7 @@ document.addEventListener('DOMContentLoaded', () => {
         detailsHtml += `
           <div class="preview-row">
             <span class="preview-label">모임명:</span>
-            <span class="preview-value">${parsed.title}</span>
+            <span class="preview-value">${escapeHtml(parsed.title)}</span>
           </div>
         `;
       }
@@ -3153,7 +3197,7 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
       parsed.rounds.forEach(r => {
         const attCount = (r.attendees || []).length;
-        detailsHtml += `<span class="preview-round-pill">${r.name}: ${formatMoney(r.amount)}원 (${attCount}명)</span>`;
+        detailsHtml += `<span class="preview-round-pill">${escapeHtml(r.name)}: ${formatMoney(r.amount)}원 (${attCount}명)</span>`;
       });
       detailsHtml += `
           </div>
@@ -3168,7 +3212,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="preview-chip-group">
         `;
         uniqueNames.forEach(name => {
-          detailsHtml += `<span class="preview-member-pill">${name}</span>`;
+          detailsHtml += `<span class="preview-member-pill">${escapeHtml(name)}</span>`;
         });
         detailsHtml += `
             </div>
@@ -3196,7 +3240,7 @@ document.addEventListener('DOMContentLoaded', () => {
         detailsHtml += `
           <div class="preview-row">
             <span class="preview-label">입금 계좌:</span>
-            <span class="preview-value" style="color: #60a5fa;">${parsed.bankInfo}</span>
+            <span class="preview-value" style="color: #60a5fa;">${escapeHtml(parsed.bankInfo)}</span>
           </div>
         `;
       }
@@ -3205,7 +3249,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="preview-chip-group" style="margin-top: 0.3rem;">
       `;
       parsed.attendeeTotals.forEach(item => {
-        detailsHtml += `<span class="preview-member-pill">${item.name}: ${formatMoney(item.amount)}원</span>`;
+        detailsHtml += `<span class="preview-member-pill">${escapeHtml(item.name)}: ${formatMoney(item.amount)}원</span>`;
       });
       detailsHtml += `</div>`;
 
@@ -3221,55 +3265,56 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!hasRounds && !hasTotals) return;
 
+    const executeImport = () => {
+      if (currentParsedResult.title) {
+        state.meetingTitle = currentParsedResult.title;
+        meetingTitleInput.value = state.meetingTitle;
+      }
+      if (currentParsedResult.bankInfo) {
+        state.bankInfo = currentParsedResult.bankInfo;
+        bankInfoInput.value = state.bankInfo;
+        saveBankInfoToLocalStorage(state.bankInfo);
+      }
+      if (currentParsedResult.operatingFee) {
+        state.operatingFee = currentParsedResult.operatingFee;
+        operatingFeeInput.value = state.operatingFee;
+      }
+      if (currentParsedResult.hostName) {
+        state.hostName = currentParsedResult.hostName;
+      }
+      if (currentParsedResult.hostSupportFee) {
+        state.hostSupportFee = currentParsedResult.hostSupportFee;
+        if (hostSupportFeeInput) hostSupportFeeInput.value = state.hostSupportFee;
+      }
+
+      state.paidAttendees = {};
+
+      if (hasRounds) {
+        state.rounds = convertParsedRoundsToStateRounds(currentParsedResult.rounds);
+      } else {
+        state.rounds = convertAttendeeTotalsToStateRounds(currentParsedResult.attendeeTotals);
+      }
+
+      renderRounds();
+      calculateAndRenderResults();
+      closeImportModal();
+
+      const uniqueCount = getAllUniqueAttendees().length;
+      showToastMessage(`${state.rounds.length}개 차수(${uniqueCount}명) 정산 내역을 불러왔어요`);
+
+      setTimeout(() => {
+        if (paymentTrackerCard) {
+          paymentTrackerCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 250);
+    };
+
     const currentHasData = state.rounds.some(r => r.amount > 0 || getRoundAttendees(r.id).length > 0);
     if (currentHasData) {
-      if (!confirm('지금 작성 중인 정산 내용이 불러온 데이터로 바뀌어요. 계속할까요?')) {
-        return;
-      }
-    }
-
-    // Set state
-    if (currentParsedResult.title) {
-      state.meetingTitle = currentParsedResult.title;
-      meetingTitleInput.value = state.meetingTitle;
-    }
-    if (currentParsedResult.bankInfo) {
-      state.bankInfo = currentParsedResult.bankInfo;
-      bankInfoInput.value = state.bankInfo;
-    }
-    if (currentParsedResult.operatingFee) {
-      state.operatingFee = currentParsedResult.operatingFee;
-      operatingFeeInput.value = state.operatingFee;
-    }
-    if (currentParsedResult.hostName) {
-      state.hostName = currentParsedResult.hostName;
-    }
-    if (currentParsedResult.hostSupportFee) {
-      state.hostSupportFee = currentParsedResult.hostSupportFee;
-      if (hostSupportFeeInput) hostSupportFeeInput.value = state.hostSupportFee;
-    }
-
-    state.paidAttendees = {};
-
-    if (hasRounds) {
-      state.rounds = convertParsedRoundsToStateRounds(currentParsedResult.rounds);
+      requireTwoTapConfirm(applyImportBtn, '한 번 더 눌러 덮어쓰기', executeImport);
     } else {
-      state.rounds = convertAttendeeTotalsToStateRounds(currentParsedResult.attendeeTotals);
+      executeImport();
     }
-
-    renderRounds();
-    calculateAndRenderResults();
-    closeImportModal();
-
-    const uniqueCount = getAllUniqueAttendees().length;
-    showToastMessage(`${state.rounds.length}개 차수(${uniqueCount}명) 정산 내역을 불러왔어요`);
-
-    // Smoothly focus on payment tracker
-    setTimeout(() => {
-      if (paymentTrackerCard) {
-        paymentTrackerCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-    }, 250);
   }
 
   // ==========================================================================
@@ -3283,6 +3328,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   bankInfoInput.addEventListener('input', (e) => {
     state.bankInfo = e.target.value;
+    saveBankInfoToLocalStorage(state.bankInfo);
     calculateAndRenderResults();
   });
 
@@ -3506,6 +3552,18 @@ document.addEventListener('DOMContentLoaded', () => {
   if (closeMilestoneBtn) {
     closeMilestoneBtn.addEventListener('click', hideBottleMilestoneBanner);
   }
+
+  // Global Escape key handler for modals, drawers & milestone banner
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (importModal && importModal.classList.contains('open')) {
+      closeImportModal();
+    } else if (historyDrawer && historyDrawer.classList.contains('open')) {
+      closeHistoryDrawer();
+    } else if (bottleMilestoneBanner && bottleMilestoneBanner.classList.contains('show')) {
+      hideBottleMilestoneBanner();
+    }
+  });
 
   // Initialize
   updateHistoryBadges();

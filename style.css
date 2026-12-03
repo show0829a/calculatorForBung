@@ -3585,3 +3585,62 @@ input[type="number"] {
     bottom: calc(74px + env(safe-area-inset-bottom));
   }
 }
+
+/* Field Hint & Collapsible Advanced Settlement Options */
+.field-hint-text {
+  margin-top: 6px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.settings-advanced-disclosure {
+  margin-top: 12px;
+  background: var(--bg-deepest);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.settings-advanced-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.settings-advanced-summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-advanced-summary:hover {
+  color: var(--text-primary);
+  background: var(--bg-surface);
+}
+
+.settings-advanced-disclosure[open] .settings-advanced-summary {
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.settings-summary-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.settings-advanced-disclosure[open] .disclosure-chevron {
+  transform: rotate(180deg);
+}
+
+.settings-advanced-body {
+  padding: 12px;
+}
