@@ -18,8 +18,9 @@ document.addEventListener('DOMContentLoaded', () => {
       shotsPerBottle: 8,
       includeInReceipt: true,
       autoSyncToFirstRound: true,
+      sortByRank: false,
       members: {}, // { [name]: { shots: 0, updatedAt: number } }
-      logs: [] // [{ id, name, delta, totalShots, timestamp, isMilestone, bottleNum }]
+      logs: [] // [{ id, name, delta, totalShots, timestamp, isMilestone, bottleNum, isGroupCheers, snapshot }]
     };
   }
 
@@ -85,9 +86,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const drinkReceiptBadge = document.getElementById('drink-receipt-badge');
   const toast = document.getElementById('toast');
   const toastMessage = document.getElementById('toast-message');
+  const toastUndoBtn = document.getElementById('toast-undo-btn');
+
+  // DOM Elements - Mobile Sticky Bottom Bar
+  const stickyPeopleCount = document.getElementById('sticky-people-count');
+  const stickyTotalAmount = document.getElementById('sticky-total-amount');
+  const stickyCopyBtn = document.getElementById('sticky-copy-btn');
 
   // DOM Elements - Drink Tracker Workspace
   const shotsPerBottleSelect = document.getElementById('shots-per-bottle-select');
+  const sortDrinkBtn = document.getElementById('sort-drink-btn');
+  const cheersAllBtn = document.getElementById('cheers-all-btn');
   const syncDrinkToRoundsBtn = document.getElementById('sync-drink-to-rounds-btn');
   const drinkTotalBottlesStat = document.getElementById('drink-total-bottles-stat');
   const drinkTotalShotsStat = document.getElementById('drink-total-shots-stat');
@@ -536,24 +545,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
       card.innerHTML = `
         <div class="round-header">
-          <input type="text" id="round-name-${round.id}" class="round-title-input" value="${round.name}" placeholder="${displayIndex}차" title="차수 이름 편집">
+          <input type="text" id="round-name-${round.id}" name="roundName-${round.id}" autocomplete="off" spellcheck="false" aria-label="${displayIndex}차 이름" class="round-title-input" value="${round.name}" placeholder="${displayIndex}차" title="차수 이름 편집">
           ${state.rounds.length > 1 ? `<button type="button" class="delete-round-btn" data-id="${round.id}">삭제</button>` : ''}
         </div>
         
         <div class="form-group">
-          <label for="amount-${round.id}">지출 금액</label>
+          <div class="round-amount-label-row">
+            <label for="amount-${round.id}">지출 금액</label>
+            <span id="round-amount-meta-${round.id}" class="round-amount-meta"></span>
+          </div>
           <div class="input-unit-wrapper">
-            <input type="number" id="amount-${round.id}" class="amount-input" min="0" step="1000" value="${round.amount || ''}" placeholder="0">
+            <input type="number" id="amount-${round.id}" name="amount-${round.id}" inputmode="numeric" autocomplete="off" class="amount-input" min="0" step="1000" value="${round.amount || ''}" placeholder="0">
             <span class="input-unit">원</span>
           </div>
         </div>
 
         <div class="form-group">
-          <label>참석자 명단 (${roundAttendees.length}명)</label>
+          <label for="attendee-input-${round.id}">참석자 명단 (${roundAttendees.length}명)</label>
           <div id="chips-container-${round.id}" class="chips-container"></div>
           
           <div class="attendee-input-wrapper">
-            <input type="text" id="attendee-input-${round.id}" class="attendee-text-input" placeholder="이름 입력 후 엔터, 스페이스 또는 쉼표">
+            <input type="text" id="attendee-input-${round.id}" name="attendee-${round.id}" autocomplete="off" spellcheck="false" class="attendee-text-input" placeholder="이름 입력 후 엔터·공백·쉼표…">
           </div>
           
           <div id="rec-title-${round.id}" class="recommend-title" style="display:none;">빠른 참석자 추가</div>
@@ -927,6 +939,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
     resultTextElement.textContent = outputText.trim();
 
+    // Update live formatted amount & per-person hint on each round card
+    let grandTotalExpenses = 0;
+    state.rounds.forEach(r => {
+      const amt = Number(r.amount) || 0;
+      grandTotalExpenses += amt;
+      const attCount = getRoundAttendees(r.id).length;
+      const metaEl = document.getElementById(`round-amount-meta-${r.id}`);
+      if (metaEl) {
+        if (amt > 0 && attCount > 0) {
+          metaEl.textContent = `${formatMoney(amt)}원 · 1인 ${formatMoney(applyRounding(amt / attCount, state.roundRule))}원`;
+        } else if (amt > 0) {
+          metaEl.textContent = `${formatMoney(amt)}원`;
+        } else {
+          metaEl.textContent = '';
+        }
+      }
+    });
+
+    // Update Mobile Sticky Bottom Summary Bar
+    if (stickyPeopleCount) {
+      stickyPeopleCount.textContent = `${allAttendees.length}명 · ${state.rounds.length}개 차수`;
+    }
+    if (stickyTotalAmount) {
+      stickyTotalAmount.textContent = `총 ${formatMoney(grandTotalExpenses)}원`;
+    }
+
     // 5. Update Payment Tracker Card, Host UI, Drink Tracker & Save
     renderPaymentTracker(latestAttendeeTotals);
     updateHostUI(latestAttendeeTotals);
@@ -1221,9 +1259,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const deleteRecordBtn = card.querySelector('.btn-history-delete');
       deleteRecordBtn.addEventListener('click', () => {
-        if (confirm(`'${record.title}' 정산 내역을 삭제할까요?`)) {
+        requireTwoTapConfirm(deleteRecordBtn, '한 번 더', () => {
           deleteHistoryRecord(record.id);
-        }
+        });
       });
 
       // Member click handlers in history panel
@@ -1340,10 +1378,16 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function startNewMeeting() {
-    if (confirm('현재 화면을 비우고 새 벙 정산을 시작할까요?\n저장해 둔 이전 내역은 보관함에서 언제든 다시 불러올 수 있어요.')) {
+    const hasCurrentWork = state.rounds.some(r => (Number(r.amount) || 0) > 0 || getRoundAttendees(r.id).length > 0);
+    if (!hasCurrentWork) {
       initFirstRound(false);
       showToastMessage('새 벙 정산을 시작했어요');
+      return;
     }
+    requireTwoTapConfirm(newMeetingBtn, '한 번 더', () => {
+      initFirstRound(false);
+      showToastMessage('새 벙 정산을 시작했어요');
+    });
   }
 
   // ==========================================================================
@@ -1354,6 +1398,8 @@ document.addEventListener('DOMContentLoaded', () => {
     state.activeTab = (tabName === 'drink') ? 'drink' : 'settlement';
     const isDrink = state.activeTab === 'drink';
 
+    document.body.classList.toggle('mode-drink', isDrink);
+
     if (tabItemSettlement) tabItemSettlement.classList.toggle('active', !isDrink);
     if (tabItemDrink) tabItemDrink.classList.toggle('active', isDrink);
     if (tabBtnSettlement) tabBtnSettlement.setAttribute('aria-selected', String(!isDrink));
@@ -1361,6 +1407,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (panelSettlement) panelSettlement.hidden = isDrink;
     if (panelDrink) panelDrink.hidden = !isDrink;
+
+    // Sync active tab to URL query parameter without polluting browser history
+    try {
+      const url = new URL(window.location.href);
+      if (isDrink) {
+        url.searchParams.set('tab', 'drink');
+      } else {
+        url.searchParams.delete('tab');
+      }
+      window.history.replaceState({}, '', url.toString());
+    } catch (e) {}
 
     if (isDrink) {
       renderDrinkTracker();
@@ -2024,14 +2081,83 @@ document.addEventListener('DOMContentLoaded', () => {
     calculateAndRenderResults();
   }
 
+  function cheersAllMembers(anchorEl = null) {
+    if (!state.drinkTracker || !state.drinkTracker.members) return;
+    const names = Object.keys(state.drinkTracker.members);
+    if (names.length === 0) return;
+
+    const spb = state.drinkTracker.shotsPerBottle || 8;
+    const prevSnapshot = {};
+    let latestMilestone = null;
+
+    names.forEach(name => {
+      const m = state.drinkTracker.members[name];
+      const prevShots = Number(m.shots) || 0;
+      prevSnapshot[name] = prevShots;
+      const nextShots = Number((prevShots + 1).toFixed(1));
+      const prevBottles = Math.floor(prevShots / spb);
+      const nextBottles = Math.floor(nextShots / spb);
+      const crossed = nextBottles > prevBottles && nextBottles >= 1;
+
+      m.shots = nextShots;
+      m.updatedAt = Date.now();
+      m.lastPopBottle = crossed ? nextBottles : 0;
+      pickQuoteForMember(name, nextShots, spb, true);
+
+      if (crossed) {
+        latestMilestone = { name, bottles: nextBottles, shots: nextShots };
+      }
+    });
+
+    const now = new Date();
+    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+
+    state.drinkTracker.logs.unshift({
+      id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      name: `전원(${names.length}명)`,
+      delta: 1,
+      isGroupCheers: true,
+      snapshot: prevSnapshot,
+      timestamp: timeStr,
+      isMilestone: Boolean(latestMilestone),
+      bottleNum: latestMilestone ? latestMilestone.bottles : 0
+    });
+
+    if (state.drinkTracker.logs.length > 40) {
+      state.drinkTracker.logs = state.drinkTracker.logs.slice(0, 40);
+    }
+
+    if (anchorEl) {
+      spawnFloatingShotText(anchorEl, `전원 +1잔 (${names.length}명)`, '#4cc38a');
+    }
+
+    if (latestMilestone) {
+      triggerBottleMilestone(latestMilestone.name, latestMilestone.bottles, latestMilestone.shots, spb);
+    } else {
+      showToastMessage(`${names.length}명 모두 +1잔 추가했어요`, () => undoLastDrinkShot());
+    }
+
+    calculateAndRenderResults();
+  }
+
   function undoLastDrinkShot() {
     if (!state.drinkTracker || !Array.isArray(state.drinkTracker.logs) || state.drinkTracker.logs.length === 0) {
       return;
     }
 
     const lastLog = state.drinkTracker.logs.shift();
-    if (lastLog && state.drinkTracker.members[lastLog.name]) {
-      const spb = state.drinkTracker.shotsPerBottle || 8;
+    const spb = state.drinkTracker.shotsPerBottle || 8;
+
+    if (lastLog && lastLog.isGroupCheers && lastLog.snapshot) {
+      Object.entries(lastLog.snapshot).forEach(([name, prevShots]) => {
+        if (state.drinkTracker.members[name]) {
+          state.drinkTracker.members[name].shots = Math.max(0, Number((prevShots || 0).toFixed(1)));
+          state.drinkTracker.members[name].lastPopBottle = 0;
+          pickQuoteForMember(name, state.drinkTracker.members[name].shots, spb, true);
+        }
+      });
+      showToastMessage('방금 전원 +1잔 기록을 되돌렸어요');
+    } else if (lastLog && state.drinkTracker.members[lastLog.name]) {
       const restored = Math.max(0, Number((lastLog.prevShots || 0).toFixed(1)));
       state.drinkTracker.members[lastLog.name].shots = restored;
       state.drinkTracker.members[lastLog.name].lastPopBottle = 0;
@@ -2044,21 +2170,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function removeDrinkMember(name) {
     if (!state.drinkTracker || !state.drinkTracker.members[name]) return;
-    const uniqueRoundAttendees = getAllUniqueAttendees();
-    if (uniqueRoundAttendees.includes(name)) {
-      if (!confirm(`${name}님은 현재 정산 차수에도 들어 있어요.\n주량 트래커와 정산 차수 모두에서 뺄까요?`)) {
-        return;
+    const savedMember = JSON.parse(JSON.stringify(state.drinkTracker.members[name]));
+    const savedRoundsSnapshot = JSON.parse(JSON.stringify(state.rounds));
+
+    state.rounds.forEach(r => {
+      r.addedAttendees = r.addedAttendees.filter(n => n !== name);
+      if (!r.removedAttendees.includes(name)) {
+        r.removedAttendees.push(name);
       }
-      state.rounds.forEach(r => {
-        r.addedAttendees = r.addedAttendees.filter(n => n !== name);
-        if (!r.removedAttendees.includes(name)) {
-          r.removedAttendees.push(name);
-        }
-      });
-    }
+    });
     delete state.drinkTracker.members[name];
     renderRounds();
     calculateAndRenderResults();
+
+    showToastMessage(`${name}님을 명단에서 뺐어요`, () => {
+      state.rounds = savedRoundsSnapshot;
+      state.drinkTracker.members[name] = savedMember;
+      renderRounds();
+      calculateAndRenderResults();
+      showToastMessage(`${name}님을 다시 복구했어요`);
+    });
   }
 
   function buildDrinkReportSummaryText(isCompactForReceipt = false) {
@@ -2292,7 +2423,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const spb = state.drinkTracker.shotsPerBottle || 8;
     const membersObj = state.drinkTracker.members || {};
-    const memberNames = Object.keys(membersObj);
+    let memberNames = Object.keys(membersObj);
+
+    if (state.drinkTracker.sortByRank) {
+      memberNames = [...memberNames].sort((a, b) => {
+        const diff = (Number(membersObj[b].shots) || 0) - (Number(membersObj[a].shots) || 0);
+        return diff !== 0 ? diff : a.localeCompare(b, 'ko');
+      });
+    }
+
+    if (sortDrinkBtn) {
+      const isRanked = Boolean(state.drinkTracker.sortByRank);
+      sortDrinkBtn.classList.toggle('is-active', isRanked);
+      sortDrinkBtn.setAttribute('aria-pressed', String(isRanked));
+    }
+
+    if (cheersAllBtn) {
+      cheersAllBtn.disabled = memberNames.length === 0;
+    }
 
     const encyclopedia = getAggregatedMemberEncyclopedia();
     const profMap = {};
@@ -2434,6 +2582,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <span class="drink-member-name"></span>
                     <span class="drink-mvp-crown" style="display:none;">MVP</span>
                     <span class="drink-tier-badge"></span>
+                    <button type="button" class="btn-member-remove" aria-label="${name} 제외" title="명단에서 제외">&times;</button>
                   </div>
                   <div class="drink-row-count">
                     <span class="drink-bottle-badge"></span>
@@ -2467,6 +2616,17 @@ document.addEventListener('DOMContentLoaded', () => {
           const minusBtn = row.querySelector('.btn-shot-minus');
           minusBtn.addEventListener('click', () => addDrinkShots(name, -1));
 
+          const removeBtn = row.querySelector('.btn-member-remove');
+          if (removeBtn) {
+            removeBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              removeDrinkMember(name);
+            });
+          }
+
+          drinkMembersGrid.appendChild(row);
+        } else if (state.drinkTracker.sortByRank) {
+          // Re-append in sorted order without recreating DOM nodes
           drinkMembersGrid.appendChild(row);
         }
 
@@ -2531,6 +2691,14 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
       } else {
         drinkLiveLogs.innerHTML = logs.slice(0, 15).map(log => {
+          if (log.isGroupCheers) {
+            return `
+              <div class="drink-log-item ${log.isMilestone ? 'milestone-log' : ''}">
+                <span><strong>${log.name}</strong> 다 같이 짠 (+1잔)</span>
+                <span class="drink-log-time">${log.timestamp}</span>
+              </div>
+            `;
+          }
           const actionDesc = log.delta > 0
             ? `+${formatShotCount(log.delta)}잔 (누적 ${formatBottlesAndShots(log.totalShots, spb)})`
             : `${formatShotCount(log.delta)}잔 취소 (누적 ${formatBottlesAndShots(log.totalShots, spb)})`;
@@ -2607,19 +2775,74 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.removeChild(textArea);
   }
 
+  const twoTapTimers = new WeakMap();
+  function requireTwoTapConfirm(btn, confirmText, onConfirm) {
+    if (!btn) {
+      onConfirm();
+      return;
+    }
+
+    if (btn.dataset.confirmPending === '1') {
+      clearTimeout(twoTapTimers.get(btn));
+      btn.dataset.confirmPending = '';
+      btn.classList.remove('is-confirming');
+      if (btn.dataset.origHtml) {
+        btn.innerHTML = btn.dataset.origHtml;
+      }
+      onConfirm();
+      return;
+    }
+
+    btn.dataset.origHtml = btn.innerHTML;
+    btn.dataset.confirmPending = '1';
+    btn.classList.add('is-confirming');
+    btn.textContent = confirmText;
+
+    const t = setTimeout(() => {
+      btn.dataset.confirmPending = '';
+      btn.classList.remove('is-confirming');
+      if (btn.dataset.origHtml) {
+        btn.innerHTML = btn.dataset.origHtml;
+      }
+    }, 3000);
+    twoTapTimers.set(btn, t);
+  }
+
   let toastTimeout;
-  function showToastMessage(msg) {
+  let currentToastUndoFn = null;
+
+  if (toastUndoBtn) {
+    toastUndoBtn.addEventListener('click', () => {
+      if (typeof currentToastUndoFn === 'function') {
+        const fn = currentToastUndoFn;
+        currentToastUndoFn = null;
+        toastUndoBtn.hidden = true;
+        if (toast) toast.classList.remove('show');
+        fn();
+      }
+    });
+  }
+
+  function showToastMessage(msg, undoAction = null) {
     if (!toast) return;
     if (toastMessage) {
       toastMessage.textContent = msg;
     } else {
       toast.textContent = msg;
     }
+
+    currentToastUndoFn = typeof undoAction === 'function' ? undoAction : null;
+    if (toastUndoBtn) {
+      toastUndoBtn.hidden = !currentToastUndoFn;
+    }
+
     clearTimeout(toastTimeout);
     toast.classList.add('show');
     toastTimeout = setTimeout(() => {
       toast.classList.remove('show');
-    }, 2200);
+      currentToastUndoFn = null;
+      if (toastUndoBtn) toastUndoBtn.hidden = true;
+    }, currentToastUndoFn ? 4200 : 2200);
   }
 
   // ==========================================================================
@@ -3133,15 +3356,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
   addRoundBtn.addEventListener('click', createNewRound);
   resetAllBtn.addEventListener('click', () => {
-    if (confirm('입력한 모든 차수와 참석자 데이터를 초기화할까요?')) {
+    requireTwoTapConfirm(resetAllBtn, '한 번 더 눌러 초기화', () => {
+      const prevRounds = JSON.parse(JSON.stringify(state.rounds));
       initFirstRound(true);
-      showToastMessage('입력 데이터를 초기화했어요');
-    }
+      showToastMessage('입력 데이터를 초기화했어요', () => {
+        state.rounds = prevRounds;
+        renderRounds();
+        calculateAndRenderResults();
+        showToastMessage('초기화 전 데이터로 되돌렸어요');
+      });
+    });
   });
 
   copyBtn.addEventListener('click', () => {
     copyTextToClipboard(resultTextElement.textContent, '카톡 정산 텍스트를 복사했어요');
   });
+
+  if (stickyCopyBtn) {
+    stickyCopyBtn.addEventListener('click', () => {
+      copyTextToClipboard(resultTextElement.textContent, '카톡 정산 텍스트를 복사했어요');
+    });
+  }
 
   if (copyUnpaidBtn) {
     copyUnpaidBtn.addEventListener('click', copyUnpaidListToClipboard);
@@ -3223,14 +3458,37 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!state.drinkTracker || !state.drinkTracker.members) return;
       const hasAnyShots = Object.values(state.drinkTracker.members).some(m => (m.shots || 0) > 0);
       if (!hasAnyShots) return;
-      if (confirm('참석자 명단은 유지하고 마신 소주 잔 수만 0잔으로 초기화할까요?')) {
+      requireTwoTapConfirm(resetDrinkCountsBtn, '한 번 더', () => {
+        const prevMembers = JSON.parse(JSON.stringify(state.drinkTracker.members));
+        const prevLogs = JSON.parse(JSON.stringify(state.drinkTracker.logs || []));
         Object.keys(state.drinkTracker.members).forEach(name => {
           state.drinkTracker.members[name].shots = 0;
         });
         state.drinkTracker.logs = [];
         calculateAndRenderResults();
-        showToastMessage('소주 잔 기록을 0잔으로 초기화했어요');
-      }
+        showToastMessage('소주 잔 기록을 0잔으로 초기화했어요', () => {
+          state.drinkTracker.members = prevMembers;
+          state.drinkTracker.logs = prevLogs;
+          calculateAndRenderResults();
+          showToastMessage('초기화 전 주량 기록을 복구했어요');
+        });
+      });
+    });
+  }
+
+  if (sortDrinkBtn) {
+    sortDrinkBtn.addEventListener('click', () => {
+      if (!state.drinkTracker) state.drinkTracker = createDefaultDrinkTrackerState();
+      state.drinkTracker.sortByRank = !state.drinkTracker.sortByRank;
+      renderDrinkTracker();
+      saveCurrentStateToLocalStorage();
+      showToastMessage(state.drinkTracker.sortByRank ? '많이 마신 순으로 정렬했어요' : '기본 순서로 되돌렸어요');
+    });
+  }
+
+  if (cheersAllBtn) {
+    cheersAllBtn.addEventListener('click', (e) => {
+      cheersAllMembers(e.currentTarget);
     });
   }
 
@@ -3252,12 +3510,17 @@ document.addEventListener('DOMContentLoaded', () => {
   // Initialize
   updateHistoryBadges();
 
+  const urlTabParam = new URLSearchParams(window.location.search).get('tab');
+
   if (!loadCurrentStateFromLocalStorage()) {
     initFirstRound();
+    if (urlTabParam === 'drink') {
+      switchWorkspaceTab('drink');
+    }
   } else {
     renderRounds();
     calculateAndRenderResults();
-    if (state.activeTab === 'drink') {
+    if (urlTabParam === 'drink' || state.activeTab === 'drink') {
       switchWorkspaceTab('drink');
     }
   }

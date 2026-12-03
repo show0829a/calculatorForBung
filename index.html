@@ -2,7 +2,8 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#141415">
   <title>벙비 계산기 — 모임 정산과 주량 기록</title>
   <meta name="description" content="모임 차수별 금액과 참석자를 입력해 1인당 정산 금액을 정리하고, 실시간 소주 주량과 입금 현황을 함께 관리해요.">
   
@@ -12,40 +13,22 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="style.css?v=20261203a">
+  <link rel="stylesheet" href="style.css?v=20261203b">
 </head>
 <body>
-  <!-- Desktop Side Ad: Left Skyscraper (160x600) -->
-  <aside class="ad-wing ad-wing-left" aria-label="좌측 배너 광고">
-    <div class="ad-wing-inner" id="ad-slot-left">
-      <!-- 구글 애드센스 (160x600) 또는 쿠팡 파트너스 세로 배너 삽입 위치 -->
-      <div class="ad-placeholder-wing">
-        <span class="ad-badge">AD</span>
-        <div class="ad-placeholder-text">
-          <span class="ad-size-hint">160 × 600</span>
-          <p>좌측 광고 영역</p>
-        </div>
-      </div>
-    </div>
+  <!-- Desktop Side Ad: Left Skyscraper (hidden until real ad script is attached) -->
+  <aside class="ad-wing ad-wing-left" aria-label="좌측 배너 광고" hidden>
+    <div class="ad-wing-inner" id="ad-slot-left"></div>
   </aside>
 
-  <!-- Desktop Side Ad: Right Skyscraper (160x600) -->
-  <aside class="ad-wing ad-wing-right" aria-label="우측 배너 광고">
-    <div class="ad-wing-inner" id="ad-slot-right">
-      <!-- 구글 애드센스 (160x600) 또는 쿠팡 파트너스 세로 배너 삽입 위치 -->
-      <div class="ad-placeholder-wing">
-        <span class="ad-badge">AD</span>
-        <div class="ad-placeholder-text">
-          <span class="ad-size-hint">160 × 600</span>
-          <p>우측 광고 영역</p>
-        </div>
-      </div>
-    </div>
+  <!-- Desktop Side Ad: Right Skyscraper (hidden until real ad script is attached) -->
+  <aside class="ad-wing ad-wing-right" aria-label="우측 배너 광고" hidden>
+    <div class="ad-wing-inner" id="ad-slot-right"></div>
   </aside>
 
   <div class="app-container">
     <!-- Top Navigation Bar -->
-    <nav class="top-nav">
+    <nav class="top-nav" aria-label="주요 메뉴">
       <div class="nav-brand">
         <svg class="brand-mark-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"></path>
@@ -53,7 +36,7 @@
           <path d="M8 11h8"></path>
           <path d="M8 15h5"></path>
         </svg>
-        <span class="brand-name">벙비 계산기</span>
+        <h1 class="brand-name">벙비 계산기</h1>
       </div>
       <div class="nav-actions">
         <button type="button" id="new-meeting-btn" class="btn btn-nav" title="새로운 모임 정산 시작">
@@ -88,14 +71,14 @@
     </nav>
 
     <!-- Meeting Title & Action Bar -->
-    <section class="meeting-bar-card" aria-label="현재 모임 정보">
+    <section class="meeting-bar-card" id="meeting-bar-card" aria-label="현재 모임 정보">
       <div class="meeting-main-row">
         <div class="meeting-input-wrap">
           <svg class="meeting-input-icon-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 20h9"></path>
             <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
           </svg>
-          <input type="text" id="meeting-title-input" class="meeting-title-input" placeholder="모임 이름 (예: 9월 11일 강남 불금벙)">
+          <input type="text" id="meeting-title-input" name="meetingTitle" autocomplete="off" spellcheck="false" aria-label="모임 이름" class="meeting-title-input" placeholder="모임 이름 (예: 9월 11일 강남 불금벙)…">
         </div>
         <button type="button" id="save-history-btn" class="btn btn-save" title="현재 차수, 금액, 주량, 입금 상태를 보관함에 저장해요">
           <svg class="btn-icon-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -189,14 +172,14 @@
           
           <div class="form-group">
             <label for="bank-info">입금 계좌</label>
-            <input type="text" id="bank-info" placeholder="예: 토스뱅크 1000-0000-0000 홍길동" value="기업은행 425-016501-01-019 ㄱㅅㅎ">
+            <input type="text" id="bank-info" name="bankInfo" autocomplete="off" spellcheck="false" placeholder="예: 토스뱅크 1000-0000-0000 홍길동…" value="기업은행 425-016501-01-019 ㄱㅅㅎ">
           </div>
 
           <div class="form-row">
             <div class="form-group half">
               <label for="operating-fee">운영비 (1인 1회)</label>
               <div class="input-unit-wrapper">
-                <input type="number" id="operating-fee" min="0" step="500" value="0" placeholder="0">
+                <input type="number" id="operating-fee" name="operatingFee" inputmode="numeric" autocomplete="off" min="0" step="500" value="0" placeholder="0">
                 <span class="input-unit">원</span>
               </div>
             </div>
@@ -238,7 +221,7 @@
               <div class="form-group half">
                 <label for="host-support-fee">1인당 지원금 (1회)</label>
                 <div class="input-unit-wrapper">
-                  <input type="number" id="host-support-fee" min="0" step="500" value="0" placeholder="0">
+                  <input type="number" id="host-support-fee" name="hostSupportFee" inputmode="numeric" autocomplete="off" min="0" step="500" value="0" placeholder="0">
                   <span class="input-unit">원</span>
                 </div>
               </div>
@@ -360,33 +343,47 @@
           </div>
 
           <div class="drink-toolbar-row">
-            <div class="drink-unit-pill">
-              <label for="shots-per-bottle-select">1병</label>
-              <select id="shots-per-bottle-select" class="shots-select-compact">
-                <option value="7">7잔</option>
-                <option value="8" selected>8잔</option>
-                <option value="10">10잔</option>
-              </select>
+            <div class="drink-toolbar-left">
+              <div class="drink-unit-pill">
+                <label for="shots-per-bottle-select">1병</label>
+                <select id="shots-per-bottle-select" class="shots-select-compact">
+                  <option value="7">7잔</option>
+                  <option value="8" selected>8잔</option>
+                  <option value="10">10잔</option>
+                </select>
+              </div>
+              <button type="button" id="sort-drink-btn" class="btn-tool-chip" aria-pressed="false" title="많이 마신 순으로 정렬 전환">
+                <span>주량순</span>
+              </button>
             </div>
 
             <div class="drink-toolbar-actions">
               <button type="button" id="undo-last-shot-btn" class="btn-tool-chip" disabled title="방금 누른 잔 기록 취소">
                 <span>실행취소</span>
               </button>
-              <button type="button" id="reset-drink-counts-btn" class="btn-tool-chip btn-tool-danger" title="잔 수만 0잔으로 초기화">
-                <span>초기화</span>
-              </button>
               <button type="button" id="sync-drink-to-rounds-btn" class="btn-tool-chip btn-tool-sync" title="주량 트래커 인원을 1차 정산에 연동">
                 <span>정산 연동</span>
               </button>
+              <button type="button" id="reset-drink-counts-btn" class="btn-tool-chip btn-tool-danger" title="잔 수만 0잔으로 초기화">
+                <span>초기화</span>
+              </button>
             </div>
           </div>
+
+          <button type="button" id="cheers-all-btn" class="btn-cheers-all" disabled title="참석자 전원에게 1잔씩 한 번에 추가해요">
+            <svg class="btn-icon-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 22h8"></path>
+              <path d="M12 15v7"></path>
+              <path d="M6 2h12l-1.5 9a4.5 4.5 0 0 1-9 0L6 2z"></path>
+            </svg>
+            <span>다 같이 짠 · 전원 +1잔</span>
+          </button>
         </div>
 
         <!-- 2. Slim Member Quick-Add Bar -->
         <div class="drink-slim-add-card">
           <div class="drink-slim-input-row">
-            <input type="text" id="drink-member-input" class="drink-slim-input" placeholder="참석자 이름 (쉼표·공백 구분)">
+            <input type="text" id="drink-member-input" name="drinkMember" autocomplete="off" spellcheck="false" aria-label="참석자 이름 입력" class="drink-slim-input" placeholder="참석자 이름 (쉼표·공백 구분)…">
             <button type="button" id="drink-add-member-btn" class="btn-slim-add">추가</button>
           </div>
           <div class="drink-slim-meta-row">
@@ -494,6 +491,22 @@
         <polyline points="20 6 9 17 4 12"></polyline>
       </svg>
       <span id="toast-message">클립보드에 복사했어요</span>
+      <button type="button" id="toast-undo-btn" class="toast-undo-btn" hidden>되돌리기</button>
+    </div>
+
+    <!-- Mobile Sticky Bottom Summary & Copy Bar (Settlement Mode Only) -->
+    <div id="mobile-sticky-bar" class="mobile-sticky-bar" aria-label="정산 요약 및 빠른 복사">
+      <div class="mobile-sticky-summary">
+        <span class="mobile-sticky-label" id="sticky-people-count">0명 참석</span>
+        <strong class="mobile-sticky-total" id="sticky-total-amount">총 0원</strong>
+      </div>
+      <button type="button" id="sticky-copy-btn" class="btn btn-kakao mobile-sticky-cta">
+        <svg class="btn-icon-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span>카톡 복사</span>
+      </button>
     </div>
 
     <!-- Smart Import Modal & Backdrop -->
@@ -567,15 +580,9 @@
       </div>
     </aside>
 
-    <!-- Responsive Inline Ad Banner (Mobile & Small screens) -->
-    <div class="ad-inline-section" aria-label="하단 배너 광고">
-      <div class="ad-inline-inner" id="ad-slot-inline">
-        <!-- 모바일/반응형 배너 광고 (애드센스 반응형 또는 쿠팡 파트너스 가로 배너) 삽입 위치 -->
-        <div class="ad-placeholder-inline">
-          <span class="ad-badge">AD</span>
-          <span class="ad-inline-desc">광고 영역 (모바일 반응형 배너)</span>
-        </div>
-      </div>
+    <!-- Responsive Inline Ad Banner (hidden until real ad script is attached) -->
+    <div class="ad-inline-section" aria-label="하단 배너 광고" hidden>
+      <div class="ad-inline-inner" id="ad-slot-inline"></div>
     </div>
 
     <!-- App Footer -->
@@ -584,6 +591,6 @@
     </footer>
   </div>
 
-  <script src="app.js?v=20261203a"></script>
+  <script src="app.js?v=20261203b"></script>
 </body>
 </html>
