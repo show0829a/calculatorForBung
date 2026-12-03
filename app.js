@@ -655,7 +655,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 2. Update #host-select dropdown options
     if (hostSelect) {
       const currentVal = state.hostName;
-      hostSelect.innerHTML = '<option value="">(벙주 미지정)</option>';
+      hostSelect.innerHTML = '<option value="">미지정</option>';
       allAttendees.forEach(name => {
         const opt = document.createElement('option');
         opt.value = name;
@@ -711,10 +711,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         hostBenefitBanner.style.display = 'block';
         hostBenefitBanner.innerHTML = `
-          👑 <strong>벙주 [${state.hostName}]</strong>님 지원 혜택 (옵션 A 적용):<br>
+          <strong>벙주 ${state.hostName}님 지원 혜택</strong><br>
           참석자 ${nonHostCount}명 × ${formatMoney(state.hostSupportFee)}원 = <strong>총 ${formatMoney(totalHostSupport)}원 할인</strong>
-          <span style="display:block; margin-top:2px; font-size:0.75rem; color:#fde68a;">
-            (원래 본인 몫 ${formatMoney(hostBase)}원 → 지원 차감 후 최종 ${formatMoney(hostFinal)}원 결제)
+          <span style="display:block; margin-top:4px; font-size:0.75rem; color:var(--text-secondary);">
+            원래 본인 몫 ${formatMoney(hostBase)}원 → 지원 차감 후 ${formatMoney(hostFinal)}원 결제
           </span>
         `;
       } else {
@@ -969,10 +969,10 @@ document.addEventListener('DOMContentLoaded', () => {
     paymentCountStat.textContent = `입금 ${paidCount} / ${totalCount}명`;
 
     if (unpaidTotal === 0) {
-      unpaidAmountStat.textContent = '전원 입금 완료! 🎉';
+      unpaidAmountStat.textContent = '전원 입금 완료';
       unpaidAmountStat.classList.add('all-zero');
     } else {
-      unpaidAmountStat.textContent = `남은 미수금: ${formatMoney(unpaidTotal)}원`;
+      unpaidAmountStat.textContent = `남은 미수금 ${formatMoney(unpaidTotal)}원`;
       unpaidAmountStat.classList.remove('all-zero');
     }
 
@@ -986,7 +986,7 @@ document.addEventListener('DOMContentLoaded', () => {
       item.setAttribute('tabindex', '0');
       item.setAttribute('aria-label', `${member.name} 입금 상태: ${isPaid ? '입금 완료' : '미입금'}`);
 
-      const initial = isHost ? '👑' : member.name.charAt(0);
+      const initial = member.name.charAt(0);
 
       item.innerHTML = `
         <div class="member-item-top">
@@ -998,7 +998,7 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
         <div class="member-amount-row">
           <span class="member-amount">${formatMoney(member.amount)}원</span>
-          ${isHost ? '<span class="host-tag-mini">👑 벙주</span>' : ''}
+          ${isHost ? '<span class="host-tag-mini">벙주</span>' : ''}
         </div>
       `;
 
@@ -1090,7 +1090,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initFirstRound(false);
 
     // 2. Alert user
-    showToastMessage(`'${title}' 정산 및 주량 기록이 보관함에 저장되었습니다! ✨`);
+    showToastMessage(`'${title}' 정산과 주량 기록을 보관함에 저장했어요`);
   }
 
   function renderHistoryList() {
@@ -1100,8 +1100,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (historyList.length === 0) {
       historyListElement.innerHTML = `
         <div class="history-empty">
-          <span class="history-empty-icon">📂</span>
-          <p class="history-empty-text">저장된 이전 정산 내역이 없습니다.<br>'현재 정산 내역 저장' 버튼을 눌러 모임을 저장해 보세요!</p>
+          <p class="history-empty-text">저장한 정산 내역이 아직 없어요.<br>상단 저장 버튼을 누르면 모임 기록이 이곳에 쌓여요.</p>
         </div>
       `;
       return;
@@ -1127,7 +1126,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const spb = record.drinkTracker.shotsPerBottle || 8;
         const totalShots = Object.values(record.drinkTracker.members).reduce((acc, m) => acc + (m.shots || 0), 0);
         if (totalShots > 0) {
-          historyDrinkPill = `<span class="history-meta-pill pill-paid">🍶 총 ${formatBottlesAndShots(totalShots, spb)}</span>`;
+          historyDrinkPill = `<span class="history-meta-pill pill-paid">소주 ${formatBottlesAndShots(totalShots, spb)}</span>`;
         }
       }
 
@@ -1144,7 +1143,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <span class="history-meta-pill">${attendees.length}명 참석</span>
           ${historyDrinkPill}
           <span class="history-meta-pill ${isAllPaid ? 'pill-paid' : 'pill-unpaid'}">
-            ${isAllPaid ? '전원 입금 완료 🎉' : `입금 ${currentPaidCount}/${attendees.length}명 (${rate}%)`}
+            ${isAllPaid ? '전원 입금 완료' : `입금 ${currentPaidCount}/${attendees.length}명 (${rate}%)`}
           </span>
         </div>
 
@@ -1168,7 +1167,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="history-panel-header">
             <span>참석자 입금 체크 (${currentPaidCount}/${attendees.length}명)</span>
             <span style="color: ${unpaidTotal === 0 ? 'var(--accent-emerald)' : 'var(--accent-rose)'};">
-              ${unpaidTotal === 0 ? '미수금 없음' : `남은 미수금: ${formatMoney(unpaidTotal)}원`}
+              ${unpaidTotal === 0 ? '미수금 없음' : `남은 미수금 ${formatMoney(unpaidTotal)}원`}
             </span>
           </div>
 
@@ -1189,11 +1188,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
           ${unpaidAttendees.length > 0 ? `
             <button type="button" class="btn-history-unpaid-copy" data-id="${record.id}">
-              <svg class="btn-icon-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg class="btn-icon-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
                 <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
               </svg>
-              <span>미입금자 독촉 카톡 복사 (${unpaidAttendees.length}명)</span>
+              <span>미입금 안내 복사 (${unpaidAttendees.length}명)</span>
             </button>
           ` : ''}
         </div>
@@ -1217,12 +1216,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const copyRecordBtn = card.querySelector('.btn-history-copy');
       copyRecordBtn.addEventListener('click', () => {
-        copyTextToClipboard(record.formattedResultText, `'${record.title}' 정산 텍스트가 복사되었습니다!`);
+        copyTextToClipboard(record.formattedResultText, `'${record.title}' 정산 텍스트를 복사했어요`);
       });
 
       const deleteRecordBtn = card.querySelector('.btn-history-delete');
       deleteRecordBtn.addEventListener('click', () => {
-        if (confirm(`'${record.title}' 정산 내역을 정말 삭제하시겠습니까?`)) {
+        if (confirm(`'${record.title}' 정산 내역을 삭제할까요?`)) {
           deleteHistoryRecord(record.id);
         }
       });
@@ -1272,11 +1271,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const unpaidList = attendees.filter(a => !record.paidAttendees || !record.paidAttendees[a.name]);
 
     if (unpaidList.length === 0) {
-      showToastMessage('모든 인원이 입금을 완료했습니다! 🎉');
+      showToastMessage('모든 인원이 입금을 마쳤어요');
       return;
     }
 
-    let text = `[${record.title} 미입금 안내 🚨]\n아직 입금 안 하신 분들은 입금 부탁드립니다!\n\n`;
+    let text = `[${record.title} 미입금 안내]\n아직 입금 전인 분들은 확인 후 입금 부탁드려요.\n\n`;
     unpaidList.forEach(member => {
       text += `${member.name} = ${formatMoney(member.amount)}원\n`;
     });
@@ -1285,7 +1284,7 @@ document.addEventListener('DOMContentLoaded', () => {
       text += `\n${record.bankInfo.trim()}`;
     }
 
-    copyTextToClipboard(text, `'${record.title}' 미입금자 안내 텍스트가 복사되었습니다!`);
+    copyTextToClipboard(text, `'${record.title}' 미입금 안내 텍스트를 복사했어요`);
   }
 
   function loadHistoryRecord(id) {
@@ -1321,7 +1320,7 @@ document.addEventListener('DOMContentLoaded', () => {
     calculateAndRenderResults();
     closeHistoryDrawer();
 
-    showToastMessage(`'${record.title}' 내역을 불러왔습니다! ⚡`);
+    showToastMessage(`'${record.title}' 내역을 불러왔어요`);
   }
 
   function deleteHistoryRecord(id) {
@@ -1337,13 +1336,13 @@ document.addEventListener('DOMContentLoaded', () => {
       saveCurrentStateToLocalStorage();
     }
 
-    showToastMessage('해당 기록이 삭제되었습니다.');
+    showToastMessage('기록을 삭제했어요');
   }
 
   function startNewMeeting() {
-    if (confirm('현재 작업을 비우고 새로운 벙 정산을 시작하시겠습니까?\n(보관함에 저장해 둔 이전 내역은 언제든 다시 불러올 수 있습니다)')) {
+    if (confirm('현재 화면을 비우고 새 벙 정산을 시작할까요?\n저장해 둔 이전 내역은 보관함에서 언제든 다시 불러올 수 있어요.')) {
       initFirstRound(false);
-      showToastMessage('새로운 벙 정산이 시작되었습니다! ✨');
+      showToastMessage('새 벙 정산을 시작했어요');
     }
   }
 
@@ -1471,8 +1470,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (addedCount > 0) {
       showToastMessage(
         state.drinkTracker.autoSyncToFirstRound
-          ? `${names.join(', ')}님이 주량 트래커 및 1차 정산에 추가되었습니다! 🍶`
-          : `${names.join(', ')}님이 주량 트래커에 추가되었습니다! 🍶`
+          ? `${names.join(', ')}님을 주량 트래커와 1차 정산에 추가했어요`
+          : `${names.join(', ')}님을 주량 트래커에 추가했어요`
       );
     }
   }
@@ -1483,7 +1482,7 @@ document.addEventListener('DOMContentLoaded', () => {
       : [];
 
     if (drinkMemberNames.length === 0) {
-      showToastMessage('주량 트래커에 등록된 인원이 없습니다.');
+      showToastMessage('참석자를 먼저 추가해 주세요');
       return;
     }
 
@@ -1509,9 +1508,9 @@ document.addEventListener('DOMContentLoaded', () => {
     calculateAndRenderResults();
 
     if (newlySynced > 0) {
-      showToastMessage(`주량 트래커 인원 ${newlySynced}명을 [${firstRound.name}] 정산 명단에 연동했습니다! ⚡`);
+      showToastMessage(`${newlySynced}명을 ${firstRound.name} 정산 명단에 연동했어요`);
     } else {
-      showToastMessage(`이미 모든 인원(${drinkMemberNames.length}명)이 정산 차수에 연동되어 있습니다! ✅`);
+      showToastMessage(`이미 모든 인원(${drinkMemberNames.length}명)이 정산 명단에 들어 있어요`);
     }
   }
 
@@ -1523,210 +1522,210 @@ document.addEventListener('DOMContentLoaded', () => {
     {
       level: 0,
       rank: 'Lv.0 워밍업',
-      badge: '🌱 워밍업',
-      color: '#10b981',
-      bg: 'rgba(16, 185, 129, 0.08)',
-      border: 'rgba(16, 185, 129, 0.25)',
+      badge: '워밍업',
+      color: '#4cc38a',
+      bg: 'rgba(76, 195, 138, 0.08)',
+      border: 'rgba(76, 195, 138, 0.30)',
       capColor: '#16a34a',
       dewColor: '#0ea5e9',
       btnTextClass: 'dark-text',
       quotesZero: [
-        '아직 첫 잔 전! 오늘 컨디션 탐색 중 👀',
-        '간 보호막 100% 충전 완료! 첫 잔 대기 중 🛡️',
-        '안주 먼저 든든하게 챙기는 스마트파 筷'
+        '첫 잔 전, 오늘 컨디션 탐색 중이에요',
+        '간 보호막 100% 충전하고 첫 잔 대기 중이에요',
+        '안주부터 든든하게 챙기는 실속파예요'
       ],
       quotesEarly: [
-        '첫 잔은 달콤하게! 입가심 시동 걸렸습니다 🍶',
-        '목넘김이 아주 깔끔합니다! 워밍업 순항 중 ✨',
-        '크~ 첫 잔부터 텐션 올라가는 소리 들립니다 🎵',
-        '오늘 술이 달다 달아! 기분 좋은 출발 🌱'
+        '첫 잔은 달콤하게, 입가심 시동 걸었어요',
+        '목넘김이 깔끔해요. 워밍업 순항 중이에요',
+        '첫 잔부터 슬슬 텐션이 올라와요',
+        '오늘 술이 유난히 달게 느껴지네요'
       ],
       quotesHalf: [
-        '어느덧 반 병 돌파! 볼이 살짝 발그레~ 😊',
-        '반 병 클리어! 이제부터 진짜 술자리 시작이죠 🔥',
-        '텐션 예열 50% 완료! 대화가 술술 풀립니다 💬',
-        '참이슬 두꺼비가 슬슬 미소 짓기 시작합니다 🐸'
+        '어느덧 반 병 돌파, 볼이 살짝 발그레해요',
+        '반 병 비웠어요. 이제부터 본격 술자리예요',
+        '예열 50% 마쳤어요. 대화가 술술 풀려요',
+        '참이슬 두꺼비가 슬슬 미소 짓고 있어요'
       ],
       quotesAlmost: [
-        '1병까지 딱 한두 잔 남았습니다! 막잔 카운트다운 ⏳',
-        '첫 병 클리어 직전! 잔 비우고 새 병 시켜요 🍾',
-        '거의 다 비웠다! 깔끔하게 1병 채워봅시다 💪'
+        '1병까지 딱 한두 잔 남았어요',
+        '첫 병 마무리 직전, 잔 비우고 새 병 시켜요',
+        '거의 다 비웠어요. 깔끔하게 1병 채워요'
       ]
     },
     {
       level: 1,
       rank: 'Lv.1 후레쉬 입문',
-      badge: '💧 1병 후레쉬',
-      color: '#06b6d4',
-      bg: 'rgba(6, 182, 212, 0.11)',
-      border: 'rgba(6, 182, 212, 0.42)',
+      badge: '1병 후레쉬',
+      color: '#38bdf8',
+      bg: 'rgba(56, 189, 248, 0.10)',
+      border: 'rgba(56, 189, 248, 0.38)',
       capColor: '#0284c7',
       dewColor: '#0284c7',
       btnTextClass: 'dark-text',
       quotes: [
-        '기분 딱 좋은 1병! 지금부터 말술 모드 발동 💧',
-        '1병 가볍게 클리어! 간이 이제야 일을 시작합니다 🏃',
-        '참이슬 한 병 뚝딱! 아직 눈빛이 아주 초롱초롱해요 ✨',
-        '워밍업 1병 완료! 물 한 컵 마시고 2병 가즈아 🌊',
-        '깔끔하게 한 병 비웠습니다! 오늘 폼 미쳤다 👏'
+        '기분 딱 좋은 1병, 지금부터 말술 모드예요',
+        '1병 가볍게 비웠어요. 간이 이제야 일을 시작해요',
+        '참이슬 한 병 뚝딱, 아직 눈빛이 초롱초롱해요',
+        '워밍업 1병 완료, 물 한 컵 마시고 2병 가요',
+        '깔끔하게 한 병 비웠어요. 오늘 컨디션 좋네요'
       ]
     },
     {
       level: 2,
       rank: 'Lv.2 오리지널 각성',
-      badge: '🔥 2병 각성',
-      color: '#3b82f6',
-      bg: 'rgba(59, 130, 246, 0.13)',
-      border: 'rgba(59, 130, 246, 0.48)',
+      badge: '2병 각성',
+      color: '#60a5fa',
+      bg: 'rgba(96, 165, 250, 0.11)',
+      border: 'rgba(96, 165, 250, 0.42)',
       capColor: '#2563eb',
       dewColor: '#dc2626',
-      btnTextClass: 'light-text',
+      btnTextClass: 'dark-text',
       quotes: [
-        '2병 돌파! 혀가 슬슬 풀리고 드립력이 +50 상승합니다 🎤',
-        '진정한 주당의 기본 소양 2병! 텐션이 우주로 갑니다 🚀',
-        '안주 없이도 술이 달콤해지는 마법의 2병 구간 🪄',
-        '두 병째 클리어! 테이블 분위기를 완전히 장악했습니다 🔥',
-        '여기서부턴 프로의 영역! 2병도 거뜬하네요 👍'
+        '2병 돌파, 입이 풀리면서 드립력이 올라가요',
+        '주당의 기본 소양 2병, 텐션이 한껏 올라왔어요',
+        '안주 없이도 술이 달콤해지는 2병 구간이에요',
+        '두 병째 비웠어요. 테이블 분위기를 주도하고 있어요',
+        '여기서부터 프로의 영역, 2병도 거뜬하네요'
       ]
     },
     {
       level: 3,
       rank: 'Lv.3 빨간뚜껑 장인',
-      badge: '🌶️ 3병 장인',
-      color: '#a855f7',
-      bg: 'rgba(168, 85, 247, 0.14)',
-      border: 'rgba(168, 85, 247, 0.52)',
+      badge: '3병 장인',
+      color: '#a78bfa',
+      bg: 'rgba(167, 139, 250, 0.12)',
+      border: 'rgba(167, 139, 250, 0.44)',
       capColor: '#dc2626',
       dewColor: '#dc2626',
-      btnTextClass: 'light-text',
+      btnTextClass: 'dark-text',
       quotes: [
-        '3병 돌파! 소주병이 초록색 별빛으로 보이기 시작합니다 🌟',
-        '영웅 등급 진입! 빨간 뚜껑도 물처럼 마시는 경지 🌶️',
-        '3병 클리어! 내일 아침의 나에게 모든 걸 위임합니다 🙏',
-        '주량 측정기 과열 주의! 3병을 눈 깜짝할 새 비웠어요 ⚡',
-        '이 구역의 참이슬 홍보대사! 3병 달성 축하합니다 🎊'
+        '3병 돌파, 소주병이 초록색 별빛처럼 보여요',
+        '빨간 뚜껑도 물처럼 마시는 장인 등급이에요',
+        '3병 비웠어요. 내일 아침의 나에게 맡겨둬요',
+        '주량 측정기 과열 주의, 3병을 순식간에 비웠어요',
+        '이 구역 참이슬 홍보대사, 3병 달성했어요'
       ]
     },
     {
       level: 4,
       rank: 'Lv.4 두꺼비 수호자',
-      badge: '🐸 4병 수호자',
-      color: '#ec4899',
-      bg: 'rgba(236, 72, 153, 0.15)',
-      border: 'rgba(236, 72, 153, 0.56)',
+      badge: '4병 수호자',
+      color: '#f472b6',
+      bg: 'rgba(244, 114, 182, 0.12)',
+      border: 'rgba(244, 114, 182, 0.46)',
       capColor: '#dc2626',
       dewColor: '#ec4899',
-      btnTextClass: 'light-text',
+      btnTextClass: 'dark-text',
       quotes: [
-        '4병 돌파! 진로 두꺼비와 형동생 하기로 합의했습니다 🐸🤝',
-        '혼자서 4병(32잔)! 간이 "살려줘" 모스부호를 치고 있어요 🆘',
-        '기억 저장소 용량 80% 초과! 지금부턴 본능으로 마십니다 🧠',
-        '4병 클리어! 술자리 역사에 길이 남을 하이텐션 💃',
-        '사장님이 빈 병 세다가 눈을 의심하고 계십니다 👀🍾'
+        '4병 돌파, 진로 두꺼비와 형동생 하기로 했어요',
+        '혼자 4병째, 간이 모스부호로 구조 요청 중이에요',
+        '기억 저장소 80% 도달, 지금부터 본능으로 마셔요',
+        '4병 비웠어요. 오늘 술자리 역대급 텐션이에요',
+        '사장님이 빈 병 세다가 눈을 의심하고 있어요'
       ]
     },
     {
       level: 5,
       rank: 'Lv.5 레전드 주당',
-      badge: '👑 5병 레전드',
-      color: '#f59e0b',
-      bg: 'rgba(245, 158, 11, 0.16)',
-      border: 'rgba(245, 158, 11, 0.65)',
+      badge: '5병 레전드',
+      color: '#e5a93b',
+      bg: 'rgba(229, 169, 59, 0.13)',
+      border: 'rgba(229, 169, 59, 0.50)',
       capColor: '#f59e0b',
       dewColor: '#dc2626',
       btnTextClass: 'dark-text',
       quotes: [
-        '👑 전설의 5병(40잔)! 혈관에 혈액 대신 참이슬이 흐릅니다!',
-        '5병 돌파! 하이트진로 명예 주주 총회 초청장 발송 중 📜',
-        '전설 등급 달성! 옆 테이블에서도 경외의 눈빛을 보냅니다 ✨',
-        '5병 클리어! 이 정도면 간이 티타늄 합금으로 되어 있습니다 🛡️',
-        '오늘 벙의 살아있는 신화! 5병 고지를 점령했습니다 🏔️'
+        '전설의 5병 돌파, 혈관에 참이슬이 흐르는 수준이에요',
+        '5병 달성, 하이트진로 명예 주주 초청감이에요',
+        '옆 테이블에서도 경외의 눈빛으로 바라보고 있어요',
+        '5병 비웠어요. 간이 티타늄 합금으로 된 것 같아요',
+        '오늘 벙의 살아있는 기록, 5병 고지를 밟았어요'
       ]
     },
     {
       level: 6,
       rank: 'Lv.6 인간 정수기',
-      badge: '🌋 6병 초월자',
-      color: '#f97316',
-      bg: 'rgba(249, 115, 22, 0.17)',
-      border: 'rgba(249, 115, 22, 0.68)',
+      badge: '6병 초월자',
+      color: '#fb923c',
+      bg: 'rgba(251, 146, 60, 0.13)',
+      border: 'rgba(251, 146, 60, 0.52)',
       capColor: '#ea580c',
       dewColor: '#f59e0b',
-      btnTextClass: 'light-text',
+      btnTextClass: 'dark-text',
       quotes: [
-        '6병 돌파! 알코올을 수분으로 치환하는 인간 정수기 등극 🚰',
-        '무려 48잔! 소주 1/4 짝을 혼자 비워버린 괴물 주량 👹',
-        '6병 클리어! 중력의 법칙을 거스르는 초월자의 영역 🌌',
-        '술이 술을 마시는 경지! 6병째도 흔들림이 없습니다 🔥',
-        '가게 냉장고 참이슬 재고 비상 경보 발령! 🚨'
+        '6병 돌파, 알코올을 수분으로 바꾸는 인간 정수기예요',
+        '48잔째, 소주 한 짝의 4분의 1을 혼자 비웠어요',
+        '6병 달성, 중력을 거스르는 초월자 구간이에요',
+        '술이 술을 마시는 경지, 6병째도 흔들림이 없어요',
+        '가게 냉장고 참이슬 재고 비상 경보가 울려요'
       ]
     },
     {
       level: 7,
       rank: 'Lv.7 주류계 지배자',
-      badge: '⚡ 7병 지배자',
-      color: '#ef4444',
-      bg: 'rgba(239, 68, 68, 0.18)',
-      border: 'rgba(239, 68, 68, 0.72)',
+      badge: '7병 지배자',
+      color: '#f87171',
+      bg: 'rgba(248, 113, 113, 0.14)',
+      border: 'rgba(248, 113, 113, 0.54)',
       capColor: '#dc2626',
       dewColor: '#facc15',
-      btnTextClass: 'light-text',
+      btnTextClass: 'dark-text',
       quotes: [
-        '럭키 7병 돌파! 행운 대신 숙취 면역권을 획득하셨습니다 🍀',
-        '7병(56잔)! 이쯤 되면 참이슬 공장에서 직통 파이프 연결해야 합니다 🔧',
-        '주류계의 절대 지배자! 7병 앞에서도 평온한 표정 ⚡',
-        '7병 클리어! 과학계에서 연구 대상으로 섭외 요청이 들어왔습니다 🔬'
+        '럭키 7병 돌파, 숙취 면역권을 얻은 기분이에요',
+        '7병째, 이쯤 되면 공장 직통 파이프가 필요해요',
+        '7병 앞에서도 표정이 평온한 절대 지배자예요',
+        '7병 달성, 과학계에서 연구 대상으로 연락 오겠어요'
       ]
     },
     {
       level: 8,
       rank: 'Lv.8 불멸의 디오니소스',
-      badge: '🏛️ 8병 불멸자',
-      color: '#e11d48',
-      bg: 'rgba(225, 29, 72, 0.19)',
-      border: 'rgba(225, 29, 72, 0.76)',
+      badge: '8병 불멸자',
+      color: '#fb7185',
+      bg: 'rgba(251, 113, 133, 0.14)',
+      border: 'rgba(251, 113, 133, 0.56)',
       capColor: '#be123c',
       dewColor: '#fde047',
-      btnTextClass: 'light-text',
+      btnTextClass: 'dark-text',
       quotes: [
-        '8병(64잔) 돌파! 올림푸스 술의 신 디오니소스가 무릎을 꿇었습니다 🏛️',
-        '8병 클리어! 숨만 쉬어도 주변 공기가 16.5도로 바뀝니다 🌬️',
-        '불멸자 등급! 인간의 한계를 아득히 초월한 주량입니다 ♾️',
-        '빈 병으로 성벽을 쌓고 계십니다! 경이로운 8병 돌파 🏰'
+        '8병 돌파, 술의 신 디오니소스도 한 수 접고 가요',
+        '8병 비웠어요. 숨만 쉬어도 공기가 16.5도예요',
+        '인간의 한계를 아득히 넘긴 불멸자 등급이에요',
+        '빈 병으로 성벽을 쌓고 있어요. 경이로운 8병째예요'
       ]
     },
     {
       level: 9,
       rank: 'Lv.9 우주의 주신',
-      badge: '🌌 9병 우주신',
-      color: '#c026d3',
-      bg: 'rgba(192, 38, 211, 0.20)',
-      border: 'rgba(192, 38, 211, 0.80)',
+      badge: '9병 우주신',
+      color: '#e879f9',
+      bg: 'rgba(232, 121, 249, 0.14)',
+      border: 'rgba(232, 121, 249, 0.58)',
       capColor: '#a21caf',
       dewColor: '#38bdf8',
-      btnTextClass: 'light-text',
+      btnTextClass: 'dark-text',
       quotes: [
-        '9병(72잔) 돌파! 해장국이 두려움에 떨며 도망가고 있습니다 🍲💨',
-        '만렙 직전 9병! 은하계 최강의 간을 보유하신 분 🌌',
-        '9병 클리어! 이제 소주병이 알아서 잔에 술을 따르고 있습니다 🛸',
-        '전설을 넘어 신화로! 10병 만렙까지 단 한 걸음 남았습니다 🔥'
+        '9병 돌파, 해장국이 겁먹고 도망가고 있어요',
+        '만렙 직전 9병, 은하계 최강의 간을 지녔어요',
+        '9병 달성, 이제 병이 알아서 잔에 따르고 있어요',
+        '10병 만렙까지 딱 한 걸음 남았어요'
       ]
     },
     {
       level: 10,
-      rank: 'Lv.MAX 주신(酒神) 강림',
-      badge: '🌈 10병+ 주신강림',
-      color: '#38bdf8',
-      bg: 'rgba(56, 189, 248, 0.22)',
-      border: 'rgba(244, 63, 94, 0.85)',
+      rank: 'Lv.MAX 주신 강림',
+      badge: '10병+ 주신',
+      color: '#fbbf24',
+      bg: 'rgba(251, 191, 36, 0.16)',
+      border: 'rgba(251, 191, 36, 0.65)',
       capColor: '#facc15',
       dewColor: '#f43f5e',
       btnTextClass: 'dark-text',
       quotes: [
-        '🌈 [서버 최초] 10병(80잔) 돌파! 주신(酒神)이 강림하셨습니다!! 🙇‍♂️',
-        '👑 10병 만렙 달성! 당신을 대한민국 주류 역사상 최고 존엄으로 임명합니다!',
-        '🚨 10병 돌파!! 계산기 과부하! 혹시 물 마시고 버튼만 누르시는 거 아니죠?! 😂',
-        '🌌 초월 만렙 10병+! 하이트진로 평생 VIP 황금 두꺼비상 수상자 🏆'
+        '10병(80잔) 돌파, 드디어 주신이 강림했어요',
+        '10병 만렙 달성, 오늘 술자리 역사에 이름을 남겼어요',
+        '10병째 계산기 과부하, 혹시 물 마시고 누르는 건 아니죠?',
+        '초월 만렙 10병+, 하이트진로 평생 VIP 등급이에요'
       ]
     }
   ];
@@ -1761,7 +1760,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!forceNewRandom && progress >= spb / 2) {
         pool = [
           ...pool,
-          `${bottles}병 반 돌파! ${bottles + 1}병 승급전이 눈앞입니다 🔥`
+          `${bottles}병 반 돌파, ${bottles + 1}병 승급전이 눈앞이에요`
         ];
       }
     }
@@ -1942,15 +1941,15 @@ document.addEventListener('DOMContentLoaded', () => {
     bottleMilestoneBanner.style.setProperty('--ms-color', tier.color);
     bottleMilestoneBanner.style.setProperty('--ms-bg', tier.bg);
 
-    const tag = `${tier.rank} · CHAMISUL ${bottleCount}병 달성!`;
-    const title = `🎉 ${name}님 참이슬 ${bottleCount}병(${formatShotCount(totalShots)}잔) 돌파!`;
+    const tag = `${tier.rank} · 참이슬 ${bottleCount}병`;
+    const title = `${name}님 참이슬 ${bottleCount}병(${formatShotCount(totalShots)}잔) 달성`;
 
     if (milestoneEmoji) {
       milestoneEmoji.innerHTML = createChamisulBottleSvg(1, bottleCount, tier, true);
     }
     if (milestoneTag) milestoneTag.textContent = tag;
     if (milestoneTitle) milestoneTitle.textContent = title;
-    if (milestoneDesc) milestoneDesc.textContent = `"${quote}"`;
+    if (milestoneDesc) milestoneDesc.textContent = quote;
 
     bottleMilestoneBanner.classList.add('show');
     bottleMilestoneBanner.setAttribute('aria-hidden', 'false');
@@ -1994,8 +1993,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const tier = getSojuTierInfo(nextBottles);
     if (anchorEl && delta > 0) {
       const floatLabel = crossedMilestone
-        ? `🍾 ${nextBottles}병 돌파!!`
-        : (delta === 0.5 ? '+반잔 💧' : `+1잔! (${formatShotCount(nextShots)}잔)`);
+        ? `${nextBottles}병 달성`
+        : (delta === 0.5 ? '+반잔' : `+1잔 (${formatShotCount(nextShots)}잔)`);
       spawnFloatingShotText(anchorEl, floatLabel, tier.color);
     }
 
@@ -2037,7 +2036,7 @@ document.addEventListener('DOMContentLoaded', () => {
       state.drinkTracker.members[lastLog.name].shots = restored;
       state.drinkTracker.members[lastLog.name].lastPopBottle = 0;
       pickQuoteForMember(lastLog.name, restored, spb, true);
-      showToastMessage(`${lastLog.name}님의 방금 기록을 취소했습니다 (${formatShotCount(restored)}잔)`);
+      showToastMessage(`${lastLog.name}님의 방금 기록을 취소했어요 (${formatShotCount(restored)}잔)`);
     }
 
     calculateAndRenderResults();
@@ -2047,7 +2046,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!state.drinkTracker || !state.drinkTracker.members[name]) return;
     const uniqueRoundAttendees = getAllUniqueAttendees();
     if (uniqueRoundAttendees.includes(name)) {
-      if (!confirm(`'${name}'님은 현재 정산 차수에도 포함되어 있습니다.\n주량 트래커와 정산 차수 모두에서 제외할까요?`)) {
+      if (!confirm(`${name}님은 현재 정산 차수에도 들어 있어요.\n주량 트래커와 정산 차수 모두에서 뺄까요?`)) {
         return;
       }
       state.rounds.forEach(r => {
@@ -2252,8 +2251,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (encyclopedia.length === 0) {
       memberHallOfFame.innerHTML = `
-        <div style="text-align: center; padding: 1.4rem 0.5rem; color: var(--text-muted); font-size: 0.82rem;">
-          아직 누적된 멤버 기록이 없습니다.<br>술자리 주량을 체크하거나 정산 내역을 저장하면 자동으로 주량 도감이 만들어집니다!
+        <div style="text-align: center; padding: 20px 8px; color: var(--text-muted); font-size: 0.8rem;">
+          누적된 멤버 기록이 아직 없어요.<br>주량을 체크하거나 정산 내역을 저장하면 도감이 자동으로 쌓여요.
         </div>
       `;
       return;
@@ -2263,13 +2262,13 @@ document.addEventListener('DOMContentLoaded', () => {
     encyclopedia.forEach((prof, idx) => {
       const item = document.createElement('div');
       item.className = 'hof-item';
-      const rankLabel = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `${idx + 1}.`));
+      const rankLabel = `${idx + 1}`;
       const totalStr = prof.totalShots > 0
         ? `누적 ${formatBottlesAndShots(prof.totalShots, spb)} (${formatShotCount(prof.totalShots)}잔)`
-        : '음주 기록 0잔';
+        : '0잔';
       const maxStr = prof.maxShotsInOneMeeting > 0
-        ? `1회 최고: ${formatBottlesAndShots(prof.maxShotsInOneMeeting, spb)}`
-        : '비음주 / 기록 전';
+        ? `최고 ${formatBottlesAndShots(prof.maxShotsInOneMeeting, spb)}`
+        : '기록 전';
 
       item.innerHTML = `
         <div class="hof-item-left">
@@ -2342,8 +2341,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Render Compact App-Style Member Rows with In-Place DOM Update (Prevents Mobile Zoom/Highlight)
     if (memberNames.length === 0) {
       drinkMembersGrid.innerHTML = `
-        <div class="drink-member-row" data-empty-row="true" style="justify-content: center; text-align: center; padding: 1.5rem 0.75rem; color: var(--text-muted); font-size: 0.8rem;">
-          아직 참석자가 없습니다. 위 입력창이나 [정산 계산기]에서 인원을 추가하세요!
+        <div class="drink-member-row" data-empty-row="true" style="justify-content: center; text-align: center; padding: 24px 12px; color: var(--text-muted); font-size: 0.8rem;">
+          위 입력창이나 정산 계산기에서 참석자를 추가하면 바로 기록할 수 있어요
         </div>
       `;
     } else {
@@ -2454,7 +2453,6 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="drink-row-visual-tray">
               <div class="chamisul-bottle-rack"></div>
               <div class="drink-row-quote">
-                <span class="quote-icon">💬</span>
                 <span class="quote-text"></span>
               </div>
             </div>
@@ -2479,7 +2477,7 @@ document.addEventListener('DOMContentLoaded', () => {
         row.style.setProperty('--tier-border', tier.border);
 
         const nameEl = row.querySelector('.drink-member-name');
-        if (nameEl) nameEl.textContent = `${isHost ? '👑 ' : ''}${name}`;
+        if (nameEl) nameEl.textContent = isHost ? `${name} · 벙주` : name;
 
         const mvpEl = row.querySelector('.drink-mvp-crown');
         if (mvpEl) mvpEl.style.display = isMvp ? 'inline-block' : 'none';
@@ -2527,8 +2525,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (drinkLiveLogs) {
       if (logs.length === 0) {
         drinkLiveLogs.innerHTML = `
-          <div style="text-align: center; padding: 1.2rem 0.5rem; color: var(--text-muted); font-size: 0.8rem;">
-            아직 마신 기록이 없습니다. [+1잔]을 누르면 타임라인에 기록됩니다.
+          <div style="text-align: center; padding: 16px 8px; color: var(--text-muted); font-size: 0.8rem;">
+            +1잔을 누르면 이곳에 실시간으로 기록돼요
           </div>
         `;
       } else {
@@ -2536,10 +2534,10 @@ document.addEventListener('DOMContentLoaded', () => {
           const actionDesc = log.delta > 0
             ? `+${formatShotCount(log.delta)}잔 (누적 ${formatBottlesAndShots(log.totalShots, spb)})`
             : `${formatShotCount(log.delta)}잔 취소 (누적 ${formatBottlesAndShots(log.totalShots, spb)})`;
-          const milestoneBadge = log.isMilestone ? ` 🎉 <strong>참이슬 ${log.bottleNum}병 돌파!</strong>` : '';
+          const milestoneBadge = log.isMilestone ? ` · <strong>참이슬 ${log.bottleNum}병 달성</strong>` : '';
           return `
             <div class="drink-log-item ${log.isMilestone ? 'milestone-log' : ''}">
-              <span>🍶 <strong>${log.name}</strong>님 ${actionDesc}${milestoneBadge}</span>
+              <span><strong>${log.name}</strong>님 ${actionDesc}${milestoneBadge}</span>
               <span class="drink-log-time">${log.timestamp}</span>
             </div>
           `;
@@ -2560,7 +2558,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(text)
-        .then(() => showToastMessage(successMsg || '클립보드에 복사되었습니다!'))
+        .then(() => showToastMessage(successMsg || '클립보드에 복사했어요'))
         .catch(() => fallbackCopyText(text, successMsg));
     } else {
       fallbackCopyText(text, successMsg);
@@ -2569,18 +2567,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function copyUnpaidListToClipboard() {
     if (!latestAttendeeTotals || latestAttendeeTotals.length === 0) {
-      alert('참석자 명단이 없습니다.');
+      alert('참석자를 먼저 추가하면 미입금 안내를 복사할 수 있어요.');
       return;
     }
 
     const unpaidList = latestAttendeeTotals.filter(a => !state.paidAttendees[a.name]);
 
     if (unpaidList.length === 0) {
-      showToastMessage('모든 인원이 입금을 완료했습니다! 🎉');
+      showToastMessage('모든 인원이 입금을 마쳤어요');
       return;
     }
 
-    let text = `[벙비 미입금 안내 🚨]\n아직 입금 안 하신 분들은 입금 부탁드립니다!\n\n`;
+    let text = `[벙비 미입금 안내]\n아직 입금 전인 분들은 확인 후 입금 부탁드려요.\n\n`;
     unpaidList.forEach(member => {
       text += `${member.name} = ${formatMoney(member.amount)}원\n`;
     });
@@ -2589,7 +2587,7 @@ document.addEventListener('DOMContentLoaded', () => {
       text += `\n${state.bankInfo.trim()}`;
     }
 
-    copyTextToClipboard(text, '미입금자 안내 텍스트가 복사되었습니다!');
+    copyTextToClipboard(text, '미입금 안내 텍스트를 복사했어요');
   }
 
   function fallbackCopyText(text, successMsg) {
@@ -2601,10 +2599,10 @@ document.addEventListener('DOMContentLoaded', () => {
     textArea.select();
     try {
       document.execCommand('copy');
-      showToastMessage(successMsg || '클립보드에 복사되었습니다!');
+      showToastMessage(successMsg || '클립보드에 복사했어요');
     } catch (err) {
       console.error('Fallback copy failed:', err);
-      alert('복사에 실패했습니다. 텍스트를 드래그하여 복사해 주세요.');
+      alert('텍스트를 직접 선택해서 복사해 주세요.');
     }
     document.body.removeChild(textArea);
   }
@@ -2875,8 +2873,8 @@ document.addEventListener('DOMContentLoaded', () => {
       previewStatusText.textContent = '인식 대기 중';
       previewStatusText.style.color = 'var(--text-muted)';
       previewContentDetails.innerHTML = `
-        <div style="color: #f87171; font-size: 0.82rem;">
-          ⚠️ 차수별 금액과 참석자 명단을 인식하지 못했습니다. 상단 예시 형식을 참고해 주세요.
+        <div style="color: var(--accent-rose); font-size: 0.82rem;">
+          차수별 금액과 참석자 명단을 함께 붙여넣으면 자동으로 정리할 수 있어요. 위 예시 형식을 참고해 주세요.
         </div>
       `;
       applyImportBtn.disabled = true;
@@ -2895,8 +2893,8 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       const uniqueNames = Array.from(allNamesSet);
 
-      previewStatusText.textContent = `${parsed.rounds.length}개 차수 감지 완료!`;
-      previewStatusText.style.color = '#34d399';
+      previewStatusText.textContent = `${parsed.rounds.length}개 차수 인식 완료`;
+      previewStatusText.style.color = 'var(--accent-emerald)';
 
       let detailsHtml = `
         <div class="preview-row">
@@ -3002,7 +3000,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const currentHasData = state.rounds.some(r => r.amount > 0 || getRoundAttendees(r.id).length > 0);
     if (currentHasData) {
-      if (!confirm('현재 작성 중이던 계산기 내용이 가져온 정산 데이터로 대체됩니다. 계속하시겠습니까?')) {
+      if (!confirm('지금 작성 중인 정산 내용이 불러온 데이터로 바뀌어요. 계속할까요?')) {
         return;
       }
     }
@@ -3041,7 +3039,7 @@ document.addEventListener('DOMContentLoaded', () => {
     closeImportModal();
 
     const uniqueCount = getAllUniqueAttendees().length;
-    showToastMessage(`정산 내역 ${state.rounds.length}개 차수(${uniqueCount}명)를 성공적으로 불러왔습니다! 🎉`);
+    showToastMessage(`${state.rounds.length}개 차수(${uniqueCount}명) 정산 내역을 불러왔어요`);
 
     // Smoothly focus on payment tracker
     setTimeout(() => {
@@ -3135,14 +3133,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   addRoundBtn.addEventListener('click', createNewRound);
   resetAllBtn.addEventListener('click', () => {
-    if (confirm('현재 입력된 모든 차수와 참석자 데이터를 초기화하시겠습니까?')) {
+    if (confirm('입력한 모든 차수와 참석자 데이터를 초기화할까요?')) {
       initFirstRound(true);
-      showToastMessage('입력 데이터가 초기화되었습니다.');
+      showToastMessage('입력 데이터를 초기화했어요');
     }
   });
 
   copyBtn.addEventListener('click', () => {
-    copyTextToClipboard(resultTextElement.textContent, '카카오톡 정산 텍스트가 복사되었습니다!');
+    copyTextToClipboard(resultTextElement.textContent, '카톡 정산 텍스트를 복사했어요');
   });
 
   if (copyUnpaidBtn) {
@@ -3225,13 +3223,13 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!state.drinkTracker || !state.drinkTracker.members) return;
       const hasAnyShots = Object.values(state.drinkTracker.members).some(m => (m.shots || 0) > 0);
       if (!hasAnyShots) return;
-      if (confirm('참석자 명단은 유지하고 마신 소주 잔 수만 모두 0잔으로 초기화하시겠습니까?')) {
+      if (confirm('참석자 명단은 유지하고 마신 소주 잔 수만 0잔으로 초기화할까요?')) {
         Object.keys(state.drinkTracker.members).forEach(name => {
           state.drinkTracker.members[name].shots = 0;
         });
         state.drinkTracker.logs = [];
         calculateAndRenderResults();
-        showToastMessage('소주 잔 카운트가 0잔으로 초기화되었습니다.');
+        showToastMessage('소주 잔 기록을 0잔으로 초기화했어요');
       }
     });
   }
@@ -3239,7 +3237,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (copyDrinkReportBtn) {
     copyDrinkReportBtn.addEventListener('click', () => {
       const text = buildDrinkReportSummaryText(false);
-      copyTextToClipboard(text, '오늘의 음주 리포트가 클립보드에 복사되었습니다! 🍶');
+      copyTextToClipboard(text, '오늘의 음주 리포트를 복사했어요');
     });
   }
 
