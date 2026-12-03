@@ -525,7 +525,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const recChip = document.createElement('span');
           recChip.className = 'recommend-chip';
           recChip.textContent = isFromDrinkOnly ? `+ 🍶 ${name}` : `+ ${name}`;
-          recChip.title = isFromDrinkOnly ? '주량 트래커에 등록된 멤버 추가' : '다른 차수 참석자 추가';
+          recChip.title = isFromDrinkOnly ? '주량 체크에 등록된 멤버 추가' : '다른 차수 참석자 추가';
           recChip.addEventListener('click', () => {
             addAttendeeToRound(round.id, name);
           });
@@ -534,7 +534,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const heading = document.getElementById(`rec-title-${round.id}`);
         if (heading) {
-          heading.textContent = '빠른 참석자 추가 (차수 & 주량 트래커 연동)';
+          heading.textContent = '빠른 참석자 추가 (다른 차수 · 주량 체크)';
           heading.style.display = 'block';
         }
       } else {
@@ -1054,7 +1054,7 @@ document.addEventListener('DOMContentLoaded', () => {
       unpaidAmountStat.textContent = '전원 입금 완료';
       unpaidAmountStat.classList.add('all-zero');
     } else {
-      unpaidAmountStat.textContent = `남은 미수금 ${formatMoney(unpaidTotal)}원`;
+      unpaidAmountStat.textContent = `남은 금액 ${formatMoney(unpaidTotal)}원`;
       unpaidAmountStat.classList.remove('all-zero');
     }
 
@@ -1249,7 +1249,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="history-panel-header">
             <span>참석자 입금 체크 (${currentPaidCount}/${attendees.length}명)</span>
             <span style="color: ${unpaidTotal === 0 ? 'var(--accent-emerald)' : 'var(--accent-rose)'};">
-              ${unpaidTotal === 0 ? '미수금 없음' : `남은 미수금 ${formatMoney(unpaidTotal)}원`}
+              ${unpaidTotal === 0 ? '남은 금액 없음' : `남은 금액 ${formatMoney(unpaidTotal)}원`}
             </span>
           </div>
 
@@ -1571,8 +1571,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (addedCount > 0) {
       showToastMessage(
         state.drinkTracker.autoSyncToFirstRound
-          ? `${names.join(', ')}님을 주량 트래커와 1차 정산에 추가했어요`
-          : `${names.join(', ')}님을 주량 트래커에 추가했어요`
+          ? `${names.join(', ')}님을 주량 체크와 1차 정산에 추가했어요`
+          : `${names.join(', ')}님을 주량 체크에 추가했어요`
       );
     }
   }
@@ -2252,15 +2252,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (entries.length === 0 || totalShots === 0) {
-      return `[🍶 ${state.meetingTitle} 음주 리포트]\n아직 기록된 소주 잔 수가 없습니다.\n술자리에서 [+1잔] 버튼을 눌러 참이슬 주량을 체크해 보세요!`;
+      return `[${state.meetingTitle} 주량 요약]\n아직 기록된 잔 수가 없어요.\n[+1잔]을 눌러 오늘 마신 소주를 기록해 보세요.`;
     }
 
     const maxShots = activeDrinkers.length > 0 ? activeDrinkers[0].shots : 0;
     const mvpNames = activeDrinkers.filter(d => d.shots === maxShots).map(d => d.name);
 
-    let text = `[🍶 오늘의 참이슬 주량 리포트 (총 ${formatBottlesAndShots(totalShots, spb)} / ${formatShotCount(totalShots)}잔)]\n`;
+    let text = `[오늘 주량 요약 · 총 ${formatBottlesAndShots(totalShots, spb)} (${formatShotCount(totalShots)}잔)]\n`;
     if (mvpNames.length > 0 && maxShots > 0) {
-      text += `🏆 오늘의 주당 MVP: ${mvpNames.join(', ')} (${formatBottlesAndShots(maxShots, spb)})\n`;
+      text += `오늘 1등: ${mvpNames.join(', ')} (${formatBottlesAndShots(maxShots, spb)})\n`;
     }
 
     activeDrinkers.forEach(item => {
@@ -2427,7 +2427,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (encyclopedia.length === 0) {
       memberHallOfFame.innerHTML = `
         <div style="text-align: center; padding: 20px 8px; color: var(--text-muted); font-size: 0.8rem;">
-          누적된 멤버 기록이 아직 없어요.<br>주량을 체크하거나 정산 내역을 저장하면 도감이 자동으로 쌓여요.
+          누적된 멤버 기록이 아직 없어요.<br>주량을 체크하거나 정산 내역을 저장하면 기록이 자동으로 쌓여요.
         </div>
       `;
       return;
@@ -2534,7 +2534,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (memberNames.length === 0) {
       drinkMembersGrid.innerHTML = `
         <div class="drink-member-row" data-empty-row="true" style="justify-content: center; text-align: center; padding: 24px 12px; color: var(--text-muted); font-size: 0.8rem;">
-          위 입력창이나 정산 계산기에서 참석자를 추가하면 바로 기록할 수 있어요
+          위 입력창이나 벙비 정산에서 참석자를 추가하면 바로 기록할 수 있어요
         </div>
       `;
     } else {
@@ -2624,7 +2624,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="drink-row-header">
                   <div class="drink-row-name-wrap">
                     <span class="drink-member-name"></span>
-                    <span class="drink-mvp-crown" style="display:none;">MVP</span>
+                    <span class="drink-mvp-crown" style="display:none;">1등</span>
                     <span class="drink-tier-badge"></span>
                     <button type="button" class="btn-member-remove" aria-label="${name} 제외" title="명단에서 제외">&times;</button>
                   </div>
@@ -3541,7 +3541,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (copyDrinkReportBtn) {
     copyDrinkReportBtn.addEventListener('click', () => {
       const text = buildDrinkReportSummaryText(false);
-      copyTextToClipboard(text, '오늘의 음주 리포트를 복사했어요');
+      copyTextToClipboard(text, '오늘 주량 요약을 복사했어요');
     });
   }
 

@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="style.css?v=20261203c">
+  <link rel="stylesheet" href="style.css?v=20261203d">
 </head>
 <body>
   <!-- Desktop Side Ad: Left Skyscraper (hidden until real ad script is attached) -->
@@ -59,7 +59,7 @@
             <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
             <path d="M9 14l2 2 4-4"></path>
           </svg>
-          <span class="nav-btn-text">텍스트 불러오기</span>
+          <span class="nav-btn-text">카톡글 불러오기</span>
           <span class="nav-btn-text-short">불러오기</span>
         </button>
         <button type="button" id="open-history-btn" class="btn btn-nav btn-nav-history" title="이전 정산 내역 보관함 열기">
@@ -96,7 +96,7 @@
         </button>
       </div>
       <p class="meeting-helper-text">
-        저장 버튼을 누르면 정산과 주량 기록을 보관함에 함께 남겨요. 이미 계산한 카톡 글이 있다면 <button type="button" id="inline-import-btn" class="btn-inline-link">텍스트로 불러오기</button>
+        저장 버튼을 누르면 정산과 주량 기록을 보관함에 함께 남겨요. 이미 계산한 카톡 글이 있다면 <button type="button" id="inline-import-btn" class="btn-inline-link">카톡글 불러오기</button>
       </p>
     </section>
 
@@ -114,7 +114,7 @@
               <line x1="14" y1="14" x2="16" y2="14"></line>
               <line x1="8" y1="18" x2="16" y2="18"></line>
             </svg>
-            <span class="tab-label">정산 계산기</span>
+            <span class="tab-label">벙비 정산</span>
             <span class="tab-pill" id="settlement-tab-badge">0명</span>
           </button>
         </li>
@@ -124,7 +124,7 @@
               <path d="M9 2h6v4l3 4v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V10l3-4V2z"></path>
               <path d="M6 14h12"></path>
             </svg>
-            <span class="tab-label">실시간 주량 트래커</span>
+            <span class="tab-label">주량 체크</span>
             <span class="tab-pill tab-pill-soju" id="drink-tab-badge">0병 0잔</span>
           </button>
         </li>
@@ -184,7 +184,7 @@
 
           <details class="settings-advanced-disclosure" id="settings-advanced-disclosure">
             <summary class="settings-advanced-summary">
-              <span>세부 정산 옵션 (운영비 · 절사 · 벙주 지원)</span>
+              <span>세부 정산 옵션 (운영비 · 끝자리 · 벙주 지원)</span>
               <span class="settings-summary-right">
                 <span class="section-badge" id="advanced-options-summary-badge">기본</span>
                 <span class="disclosure-chevron">▾</span>
@@ -201,7 +201,7 @@
                 </div>
                 
                 <div class="form-group half">
-                  <label for="round-rule">절사 단위</label>
+                  <label for="round-rule">끝자리 처리</label>
                   <select id="round-rule">
                     <option value="floor" selected>원 단위 버림</option>
                     <option value="floor10">10원 단위 버림</option>
@@ -269,8 +269,8 @@
               </h3>
               <span class="card-sub-badge">실시간</span>
             </div>
-            <button type="button" id="toggle-drink-receipt-btn" class="btn-receipt-soju-toggle" title="정산 메시지 아래에 오늘의 음주 리포트 포함 여부 전환">
-              <span>음주 리포트</span>
+            <button type="button" id="toggle-drink-receipt-btn" class="btn-receipt-soju-toggle" title="정산 메시지 아래에 오늘 주량 요약 포함 여부 전환">
+              <span>주량 요약</span>
               <span id="drink-receipt-badge" class="drink-receipt-badge">ON</span>
             </button>
           </div>
@@ -310,7 +310,7 @@
             </div>
             <div class="payment-stats">
               <span class="stat-count" id="payment-count-stat">입금 0 / 0명</span>
-              <span class="stat-unpaid" id="unpaid-amount-stat">남은 미수금 0원</span>
+              <span class="stat-unpaid" id="unpaid-amount-stat">남은 금액 0원</span>
             </div>
           </div>
 
@@ -342,13 +342,13 @@
         <div class="drink-scoreboard-card">
           <div class="drink-score-Stats">
             <div class="drink-score-item">
-              <span class="drink-score-label">테이블 총 주량</span>
+              <span class="drink-score-label">오늘 총 소주</span>
               <strong class="drink-score-val" id="drink-total-bottles-stat">0병 0잔</strong>
               <span class="drink-score-sub" id="drink-total-shots-stat">(0잔)</span>
             </div>
             <div class="drink-score-divider"></div>
             <div class="drink-score-item">
-              <span class="drink-score-label">오늘의 MVP</span>
+              <span class="drink-score-label">오늘 1등</span>
               <strong class="drink-score-val is-mvp" id="drink-mvp-stat">-</strong>
               <span class="drink-score-sub" id="drink-active-count-stat">0명 음주</span>
             </div>
@@ -376,11 +376,11 @@
             </div>
 
             <div class="drink-toolbar-actions">
-              <button type="button" id="undo-last-shot-btn" class="btn-tool-chip" disabled title="방금 누른 잔 기록 취소">
-                <span>실행취소</span>
+              <button type="button" id="undo-last-shot-btn" class="btn-tool-chip" disabled title="방금 누른 잔 기록 되돌리기">
+                <span>되돌리기</span>
               </button>
-              <button type="button" id="sync-drink-to-rounds-btn" class="btn-tool-chip btn-tool-sync" title="주량 트래커 인원을 1차 정산에 연동">
-                <span>정산 연동</span>
+              <button type="button" id="sync-drink-to-rounds-btn" class="btn-tool-chip btn-tool-sync" title="주량 체크 인원을 1차 정산 명단에 넣기">
+                <span>정산에 넣기</span>
               </button>
               <button type="button" id="reset-drink-counts-btn" class="btn-tool-chip btn-tool-danger" title="잔 수만 0잔으로 초기화">
                 <span>초기화</span>
@@ -428,7 +428,7 @@
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
-          <span>오늘의 음주 리포트 복사</span>
+          <span>오늘 주량 요약 복사</span>
         </button>
 
         <!-- 5. Clean Collapsible Disclosures (Timeline / Report Preview / Hall of Fame) -->
@@ -440,7 +440,7 @@
                   <circle cx="12" cy="12" r="10"></circle>
                   <polyline points="12 6 12 12 16 14"></polyline>
                 </svg>
-                <span>실시간 음주 타임라인</span>
+                <span>잔 기록</span>
               </span>
               <span class="disclosure-chevron">▾</span>
             </summary>
@@ -460,7 +460,7 @@
                   <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
                   <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
                 </svg>
-                <span>역대 벙 주량 도감</span>
+                <span>역대 주량 기록</span>
               </span>
               <span class="section-badge" id="hof-member-count-badge">0명</span>
             </summary>
@@ -475,13 +475,13 @@
                 <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                 </svg>
-                <span>카톡 음주 리포트 미리보기</span>
+                <span>카톡 주량 요약 미리보기</span>
               </span>
               <span class="disclosure-chevron">▾</span>
             </summary>
             <div class="drink-disclosure-body">
               <div class="receipt-bubble-container drink-report-bubble">
-                <pre id="drink-report-text" class="receipt-pre" aria-label="오늘의 음주 리포트 미리보기"></pre>
+                <pre id="drink-report-text" class="receipt-pre" aria-label="오늘 주량 요약 미리보기"></pre>
               </div>
             </div>
           </details>
@@ -539,7 +539,7 @@
             </svg>
           </span>
           <div>
-            <h3 id="import-modal-title" class="modal-title">카톡 정산 텍스트 불러오기</h3>
+            <h3 id="import-modal-title" class="modal-title">카톡 정산글 불러오기</h3>
             <p class="modal-subtitle">카톡이나 메모장 정산 글을 붙여넣으면 차수, 금액, 참석자, 계좌를 자동으로 정리해요.</p>
           </div>
         </div>
@@ -609,6 +609,6 @@
     </footer>
   </div>
 
-  <script src="app.js?v=20261203c"></script>
+  <script src="app.js?v=20261203d"></script>
 </body>
 </html>

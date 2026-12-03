@@ -18,13 +18,13 @@
   ],
   "shortcuts": [
     {
-      "name": "실시간 주량 트래커",
-      "short_name": "주량 트래커",
+      "name": "주량 체크",
+      "short_name": "주량 체크",
       "url": "./?tab=drink"
     },
     {
-      "name": "정산 계산기",
-      "short_name": "정산 계산기",
+      "name": "벙비 정산",
+      "short_name": "벙비 정산",
       "url": "./"
     }
   ]
