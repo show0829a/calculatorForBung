@@ -2619,19 +2619,20 @@ document.addEventListener('DOMContentLoaded', () => {
           row = document.createElement('div');
           row.setAttribute('data-member-row', name);
           row.innerHTML = `
+            <div class="drink-row-header">
+              <div class="drink-row-name-wrap">
+                <span class="drink-member-name"></span>
+                <span class="drink-mvp-crown" style="display:none;">1등</span>
+                <span class="drink-tier-badge"></span>
+              </div>
+              <button type="button" class="btn-member-remove" aria-label="${escapeHtml(name)} 제외" title="명단에서 제외">&times;</button>
+            </div>
+
             <div class="drink-row-main">
               <div class="drink-row-left">
-                <div class="drink-row-header">
-                  <div class="drink-row-name-wrap">
-                    <span class="drink-member-name"></span>
-                    <span class="drink-mvp-crown" style="display:none;">1등</span>
-                    <span class="drink-tier-badge"></span>
-                    <button type="button" class="btn-member-remove" aria-label="${name} 제외" title="명단에서 제외">&times;</button>
-                  </div>
-                  <div class="drink-row-count">
-                    <span class="drink-bottle-badge"></span>
-                    <span class="drink-shots-sub"></span>
-                  </div>
+                <div class="drink-row-count">
+                  <span class="drink-bottle-badge"></span>
+                  <span class="drink-shots-sub"></span>
                 </div>
                 <div class="soju-micro-gauge"></div>
               </div>

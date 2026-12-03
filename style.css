@@ -19,10 +19,10 @@
   --border-strong: rgba(237, 237, 237, 0.14);
   --border-focus: rgba(237, 237, 237, 0.32);
 
-  /* Three Text Roles */
+  /* Three Text Roles (WCAG AA >= 4.5:1 on both Card & Raised surfaces) */
   --text-primary: #ededed;
   --text-secondary: #a1a1a6;
-  --text-muted: #85858b;
+  --text-muted: #8e8e94;
 
   /* Toned Semantic & Product Accents */
   --accent-primary: #ededed;
@@ -41,9 +41,9 @@
   --accent-amber-subtle: rgba(229, 169, 59, 0.10);
   --accent-amber-border: rgba(229, 169, 59, 0.28);
 
-  --accent-rose: #e5484d;
-  --accent-rose-subtle: rgba(229, 72, 77, 0.10);
-  --accent-rose-border: rgba(229, 72, 77, 0.28);
+  --accent-rose: #ef585d;
+  --accent-rose-subtle: rgba(239, 88, 93, 0.11);
+  --accent-rose-border: rgba(239, 88, 93, 0.30);
 
   --kakao-yellow: #fee500;
   --kakao-yellow-hover: #f3da00;
@@ -1220,39 +1220,41 @@ input[type="number"] {
   flex-shrink: 0;
 }
 
-/* Toast Notification (Refined Apple Style) */
+/* Toast Notification (Clickable Undo + Above Modals/Drawers) */
 .toast {
   position: fixed;
-  bottom: 2rem;
+  bottom: 24px;
   left: 50%;
-  transform: translate(-50%, 15px);
+  transform: translate(-50%, 14px);
+  max-width: calc(100vw - 24px);
   background: var(--bg-card);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #ffffff;
-  padding: 0.65rem 1.25rem;
-  border-radius: var(--radius-pill);
-  font-size: 0.88rem;
-  font-weight: 600;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 8px;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transition: opacity var(--transition-normal), transform var(--transition-normal);
-  z-index: 1000;
-  white-space: nowrap;
+  z-index: 1220;
 }
 
 .toast.show {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
   transform: translate(-50%, 0);
 }
 
 .toast-icon {
   color: var(--accent-emerald);
+  flex-shrink: 0;
 }
 
 /* App Footer */
@@ -2686,7 +2688,8 @@ input[type="number"] {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  height: 20px;
+  width: 100%;
+  height: 24px;
 }
 
 .drink-row-name-wrap {
@@ -2694,18 +2697,18 @@ input[type="number"] {
   align-items: center;
   gap: 6px;
   min-width: 0;
+  flex: 1;
   flex-wrap: nowrap;
   overflow: hidden;
 }
 
 .drink-member-name {
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-size: 0.9375rem;
+  font-weight: 600;
   color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 96px;
 }
 
 .drink-tier-badge {
@@ -3643,4 +3646,14 @@ input[type="number"] {
 
 .settings-advanced-body {
   padding: 12px;
+}
+
+@media (max-width: 420px) {
+  .btn-nav .btn-icon-svg {
+    display: none;
+  }
+
+  .btn-nav {
+    padding: 0 8px;
+  }
 }
